@@ -1,0 +1,48 @@
+.app {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  height: 100dvh;
+}
+
+.side { display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--frame); overflow-y: auto; }
+
+.brand { display: flex; align-items: center; gap: 11px; flex: none; padding: 18px 20px 4px; font-size: 18px; text-decoration: none; }
+.brand span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: #fff; }
+.brand svg:global(.lucide) { width: 19px; height: 19px; }
+
+.search { display: flex; align-items: center; gap: 10px; flex: none; height: 42px; margin: 14px 12px 6px; padding: 0 8px 0 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink-3); }
+.search:focus-within { border-color: var(--ink-3); }
+.search svg:global(.lucide) { width: 18px; height: 18px; }
+.search input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); }
+.search input::placeholder { color: var(--ink-3); opacity: 1; }
+.search kbd { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 6px; font: 14px var(--mono); }
+
+.menu { display: grid; gap: 2px; padding: 14px 12px 6px; }
+.menu h2 { padding: 0 11px 6px; font-size: 14px; font-weight: 450; color: var(--ink-3); }
+.menu a { display: flex; align-items: center; gap: 11px; height: 42px; padding: 0 11px; border: 1px solid transparent; border-radius: 10px; color: var(--ink-2); font-weight: 450; text-decoration: none; }
+.menu a:hover { color: var(--ink); }
+.menu [aria-current] { border-color: var(--line); background: var(--paper); color: var(--ink); font-weight: 550; box-shadow: 0 1px 2px rgb(20 22 26 / 0.05); }
+.menu a > span { margin-left: auto; font: 500 14px var(--mono); color: var(--ink-3); }
+
+.person { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: 10px; margin-top: auto; padding: 14px 16px; border-top: 1px solid var(--line); }
+.face { display: grid; place-items: center; grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 50%; background: #e4e7ed; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.person small { line-height: 1.2; }
+.person select { min-width: 0; height: 22px; padding: 0 22px 0 0; border: 0; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23646a75' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 6 3-3 3 3M5 10l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 0 center; font-size: 15px; font-weight: 500; text-overflow: ellipsis; cursor: pointer; }
+
+.main { overflow-y: auto; }
+.tabs { display: none; }
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 216px minmax(0, 1fr); }
+  .search kbd { display: none; }
+}
+
+/* On a phone the menu becomes a bar under the thumb. */
+@media (max-width: 860px) {
+  .app { display: block; height: auto; }
+  .side { display: none; }
+  .main { overflow: visible; padding-bottom: 76px; }
+  .tabs { position: fixed; inset: auto 0 0; z-index: 6; display: flex; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
+  .tabs a { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 7px 0 5px; border-radius: 10px; color: var(--ink-3); font-size: 14px; font-weight: 500; line-height: 1.3; text-decoration: none; }
+  .tabs [aria-current] { color: var(--ink); font-weight: 600; }
+}

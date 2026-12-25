@@ -1,0 +1,23 @@
+/* Used for one large question on its own page and for a small one in a list. */
+.question { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 24px; }
+.question [role="group"] { display: flex; gap: 8px; }
+.question [role="group"] button { min-width: 72px; }
+.question [aria-pressed="true"], .question [aria-pressed="true"]:hover:not(:disabled) { border-color: var(--ink); background: var(--ink); color: #fff; }
+
+.question[data-large] { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.question[data-large] > p:first-child, .questions h1 { font-size: 52px; line-height: 1.06; font-weight: 550; letter-spacing: -0.045em; text-wrap: balance; }
+.question[data-large] [role="group"] { gap: 12px; }
+.question[data-large] button { flex: 1; height: 68px; border-radius: 16px; font-size: 20px; }
+
+.questions { display: grid; gap: 56px; width: 100%; max-width: 640px; margin-inline: auto; padding: 72px 0; }
+.questions > section { display: grid; justify-items: start; }
+.questions > section > :is(.question, ul) { width: 100%; }
+.questions h1 + a { margin-top: 28px; }
+.step { margin-bottom: 16px; font-size: 18px; color: var(--ink-3); }
+.questions h2 { margin-bottom: 8px; font-size: 18px; letter-spacing: -0.02em; }
+.questions li { padding: 14px 0; border-top: 1px solid var(--line); }
+
+@media (max-width: 860px) {
+  .question[data-large] > p:first-child, .questions h1 { font-size: 38px; }
+  .questions { gap: 44px; padding: 36px 0 40px; }
+}

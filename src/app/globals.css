@@ -1,0 +1,63 @@
+/* Colors, type and the few controls every screen shares. Each screen keeps its own styles in a module next to it. */
+
+@font-face { font-family: "Public Sans"; src: url("/fonts/public-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --paper: #ffffff;
+  --frame: #f5f6f8;
+  --soft: #f7f8fa;
+  --line: #e7e9ee;
+  --line-strong: #d8dbe2;
+
+  --ink: #14161a;
+  --ink-2: #4b505a;
+  --ink-3: #646a75;
+
+  --orange: #ff5a1f;         /* papers, and the main button. Too light for small text */
+  --accent: #cc3d08;         /* the same orange, dark enough to read */
+  --past: #c3c9d4;           /* last year */
+  --bad: #c0271d;
+
+  /* How far a return got. The same four everywhere, orange is the one that needs us. */
+  --finished: var(--ink);
+  --working: #8d95a4;
+  --ready: var(--orange);
+  --waiting: #e4e7ed;
+
+  --sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 var(--sans); letter-spacing: -0.012em; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+b, h2, h3 { font-weight: 600; }
+small { font-size: 14px; color: var(--ink-3); }
+svg.lucide { width: 20px; height: 20px; flex: none; stroke-width: 1.75; }
+:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 2px; }
+
+/* More below, one click away. */
+summary { display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 4px; border: solid var(--ink-3); border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); }
+[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+
+.problem { color: var(--bad); }
+.empty { padding: 56px 24px; text-align: center; color: var(--ink-3); }
+.empty b { display: block; margin-bottom: 4px; color: var(--ink); }
+
+/* ---------- Controls ---------- */
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 44px; padding: 0 17px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--paper); font-weight: 550; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.btn:hover:not(:disabled) { background: var(--soft); }
+.btn:disabled { color: var(--ink-3); cursor: default; }
+.btn-main:not(:disabled) { border-color: var(--orange); background: var(--orange); color: var(--ink); }
+.btn-main:hover:not(:disabled) { border-color: #ff7340; background: #ff7340; }
+
+.input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); }
+select.input { appearance: none; padding-right: 34px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23646a75' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center; text-overflow: ellipsis; cursor: pointer; }

@@ -1,0 +1,16 @@
+.home { display: grid; gap: 16px; padding: 16px 24px 20px; }
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.head h1 { font-size: 34px; line-height: 1.15; font-weight: 550; letter-spacing: -0.034em; }
+.head p { color: var(--ink-3); }
+.head button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 44px; padding: 0 17px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--paper); font-weight: 550; white-space: nowrap; }
+.head button:hover:not(:disabled) { background: var(--soft); }
+.head button:disabled { color: var(--ink-3); cursor: default; }
+
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; }
+
+@media (max-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .home { padding: 20px 16px 28px; }
+  .head { flex-direction: column; align-items: stretch; gap: 14px; }
+}

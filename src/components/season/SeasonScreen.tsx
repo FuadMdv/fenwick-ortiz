@@ -1,0 +1,70 @@
+"use client";
+
+import { Users } from "lucide-react";
+import { useState } from "react";
+import { Loading, PageHead } from "@/components/ui";
+import { useApi } from "@/components/useApi";
+import type { SeasonView } from "@/lib/office";
+import type { Counts } from "@/lib/season";
+import { STAGES } from "@/lib/stages";
+import { SeasonFlow } from "./SeasonFlow";
+import styles from "./season.module.css";
+
+type Group = SeasonView["groups"][number];
+
+/** Are we ahead of last year? Papers and finished returns can give two different answers, so both are said. */
+function headline(now: Counts, before: Counts) {
+  const papers = now.papersIn - before.papersIn;
+  const finished = now.finished - before.finished;
+  const lead = (n: number) => (n === 0 ? "level" : `${Math.abs(n)} ${n > 0 ? "ahead" : "behind"}`);
+  return Math.sign(papers) === Math.sign(finished)
+    ? `Papers are ${lead(papers)} and finished returns ${lead(finished)}`
+    : `Papers are ${lead(papers)}, but finished returns ${finished === 0 ? "are" : ""} ${lead(finished)}`.replace("  ", " ");
+}
+
+const today = (group: Group) => group.thisYear.at(-1)!;
+/** The four stages of the returns of one group. They add up to all of its households. */
+function sizes(group: Group) {
+  const { finished, started, papersIn } = today(group);
+  return { finished, working: started - finished, ready: papersIn - started, waiting: group.households - papersIn };
+}
+
+export function SeasonScreen() {
+  const { data, error } = useApi<SeasonView>("/api/staff/season");
+  const [groupId, setGroupId] = useState("everyone");
+  if (!data) return <Loading error={error} />;
+
+  const [everyone, ...preparers] = data.groups;
+  const group = data.groups.find((g) => g.id === groupId)!;
+
+  return (
+    <div className={styles.season}>
+      <PageHead title={headline(today(group), group.lastYear[group.thisYear.length - 1])} note={`${group === everyone ? "Compared" : `${group.name}, compared`} with the same Tuesday last year`}>
+        {group !== everyone && <button className="btn" onClick={() => setGroupId(everyone.id)}>Show everyone</button>}
+      </PageHead>
+      <SeasonFlow days={data.days} group={group} />
+      <section className={styles.people}>
+        <header>
+          <h2><Users /> Returns by preparer</h2>
+          <ul>{STAGES.map(({ id, name }) => <li key={id} data-stage={id}>{name}</li>)}</ul>
+        </header>
+        <ul>
+          {preparers.map((person) => {
+            const size = sizes(person);
+            return (
+              <li key={person.id}>
+                <button aria-pressed={person.id === groupId} onClick={() => setGroupId(person.id === groupId ? everyone.id : person.id)}>
+                  <b>{person.name}</b>
+                  <span className={styles.returns} role="img" aria-label={STAGES.map(({ id, name }) => `${name}: ${size[id]}`).join(", ")}>
+                    {STAGES.filter(({ id }) => size[id] > 0).map(({ id, name }) => <i key={id} data-stage={id} title={`${name}: ${size[id]}`} style={{ flexGrow: size[id] }}>{size[id]}</i>)}
+                  </span>
+                  <span>{person.households}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
+  );
+}

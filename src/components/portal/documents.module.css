@@ -1,0 +1,54 @@
+/* Drawn for a phone first, then given room on a desk. */
+.documents { display: grid; gap: 40px; padding: 32px 0 48px; }
+
+.lead { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.lead h1 { font-size: 40px; line-height: 1.04; font-weight: 550; letter-spacing: -0.045em; text-wrap: balance; }
+.lead > p { font-size: 18px; color: var(--ink-2); }
+
+.progress { display: grid; gap: 10px; margin: 10px 0 12px; }
+.progress span { height: 12px; border-radius: 6px; background: var(--waiting); }
+.progress i { display: block; height: 100%; border-radius: 6px; background: var(--orange); transition: width 220ms; }
+
+.upload { display: grid; gap: 10px; }
+.upload[data-busy] label { opacity: 0.55; }
+.upload label { height: 60px; border-radius: 14px; font-size: 18px; }
+/* While something is missing, sending it is the main thing to do. */
+.upload[data-needed] .camera { border-color: var(--orange); background: var(--orange); }
+.upload label:focus-within { outline: 2px solid var(--ink-3); outline-offset: 2px; }
+.upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.upload [role="status"] p { padding-top: 4px; font-weight: 550; }
+.file b { font-weight: inherit; }
+.file span { display: none; }
+.samples { font-size: 15px; color: var(--ink-3); }
+.samples p { padding-top: 6px; }
+.samples button { margin-right: 16px; padding: 6px 0; border: 0; background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+
+.lines { display: grid; gap: 32px; align-content: start; min-width: 0; }
+.lines :is(h2, summary) { padding-bottom: 8px; font-size: 22px; font-weight: 550; letter-spacing: -0.028em; }
+.lines li { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+.lines li > div:first-child:not(:only-child) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lines li > div:only-child { flex: 1; }
+.lines li b { font-weight: 550; }
+.lines li > div > p { color: var(--ink-3); }
+.lines li > button { flex: none; padding: 0; border: 0; background: none; color: var(--ink-3); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.lines li > button:hover { color: var(--ink); }
+.lines li > div > [data-act] { color: var(--accent); }
+.lines time { flex: none; color: var(--ink-3); }
+.lines .open { flex-wrap: wrap; padding: 18px 0; }
+.lines .open > div { flex-basis: 220px; }
+.lines .open b { font-size: 18px; letter-spacing: -0.02em; }
+
+@media (min-width: 861px) {
+  .documents { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 88px; padding: 64px 0 72px; }
+  .lead { gap: 16px; }
+  .lead h1 { font-size: 60px; }
+  .lead > p { font-size: 20px; }
+  .progress { margin: 14px 0 18px; }
+
+  /* With a mouse the button takes a dropped file; the camera button is for phones. */
+  .upload[data-over] .file { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .upload .camera { display: none; }
+  .upload .file span { display: inline; white-space: pre; }
+  .upload[data-needed] .file { border-color: var(--orange); background: var(--orange); }
+  .upload[data-needed] .file:hover { border-color: #ff7340; background: #ff7340; }
+}

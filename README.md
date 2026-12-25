@@ -1,0 +1,83 @@
+# Fenwick & Ortiz: tax documents
+
+Every spring an accounting office chases clients for missing W-2s and 1099s, and nobody knows which returns can start.
+Here each household gets a checklist built from last year's return. Uploads are sorted and ticked off. Staff see which
+returns have everything and what the others still wait for.
+
+The firm, the people and the papers are made up. "Today" is always Tuesday, March 9, 2027.
+
+![Which returns can start today](docs/home.png)
+
+## Screens
+
+| Address | What it is for |
+| --- | --- |
+| `/` | Ready to start. Papers by week up to April 15, which returns can start today, who holds up the rest, and one upload ready to file. |
+| `/households` | Where everyone stands. One bar of all returns that filters the list, and how many papers each household has sent. |
+| `/households/harper` | What is still missing here. Every paper asked for as a tile, and one next step. |
+| `/review` | Where an unclear paper belongs. Beside each word the AI read stands how it fits the checklist. Orange does not fit. |
+| `/season` | Whether the office is ahead of last year, for the firm or one preparer. Partners only. |
+| `/portal` | What a client still has to send. Made for a phone first. A new client answers one question at a time instead. |
+
+![The review queue: a K-1 with the words the AI read, and what does not fit](docs/review.png)
+
+Switch between a partner and a preparer at the bottom of the menu, and between clients at the bottom of the portal.
+
+## Run it
+
+```
+npm install
+npm run dev -- -p 3128
+npm test
+npm run eval
+```
+
+No keys are needed. Data lives in memory and starts fresh when the server restarts.
+
+## How the AI is kept honest
+
+The AI has one small job: name a paper. It gets the text of an upload and the client's checklist, and answers with a type
+from a fixed list, a tax year, a payer and how sure it is. Code does the rest.
+
+- Money and Social Security numbers are taken out of the text before the AI or the database sees it (`src/lib/redact.ts`).
+- The answer has no field for an amount or a decision (`src/lib/ai/reading.ts`).
+- `src/lib/matching.ts` ticks off a line only when the type, the year, the payer and the confidence all pass. Everything
+  else goes to a person with the reason.
+- A paper that contains orders for the AI is only text. One answer can touch one line, and code checks that line.
+- If the AI fails or gives no usable answer, the upload is kept and a person looks at it.
+
+`npm run eval` runs eight papers through the whole path with recorded answers. That checks our code, not the model. The
+same cases run against the real model with `npm run eval -- --live` and a key; this has not been done yet.
+
+## Security
+
+- A client sees only their own household, a preparer only assigned ones, a partner all. Every route checks this on the
+  server, and `supabase/migrations` repeats it as row level security. Both are tested.
+- There is no field for a Social Security number, and the database refuses a text that contains one. The uploaded file
+  itself is kept as sent, so a number printed on it is still in the picture.
+- Files open only through signed links that stop working after five minutes.
+
+## The public demo
+
+On a host with several servers the demo needs one Postgres database, or each server would show its own data.
+
+1. Run `supabase/migrations/0002_public_demo.sql` in the database. The demo needs no other table.
+2. Set `DATABASE_URL` on the host, and `ANTHROPIC_API_KEY` for live answers.
+
+The whole state is one row (`src/lib/shared-state.ts`), and it starts over every day at 8:00 UTC and with every release. One change is
+saved at a time. That is enough for a demo. A real customer gets the tables from the other migration files.
+
+All visitors together get `AI_CALLS_PER_DAY` calls to Claude, 40 by default (`src/lib/claude-limit.ts`). After that the app works as it
+does without a key.
+
+The public demo takes the sample papers only, so nobody can leave a real tax document there.
+
+## Limits
+
+- **Sign-in is a switch between made-up people, without passwords.** Do not put real papers in until real sign-in
+  replaces `src/lib/session.ts`.
+- Text is read only from `.txt` files and the sample papers. Photos and PDFs go straight to a person until a text reader
+  is added in `src/lib/intake.ts`.
+- Reminders appear in the client's portal. No email or text message is sent.
+- The office's own tables in `supabase/migrations` are tested but not connected. The change belongs in `src/lib/data/store.ts`.
+- Signing the engagement letter and paying the invoice are not built.

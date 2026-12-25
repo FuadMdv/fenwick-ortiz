@@ -1,0 +1,70 @@
+import { randomUUID } from "node:crypto";
+import { papers } from "./ai/papers";
+import type { Reading } from "./ai/reading";
+import { recognize } from "./ai/recognize";
+import { mayCallClaude } from "./claude-limit";
+import { TODAY } from "./clock";
+import { data, ofHousehold, type StoredFile } from "./data/store";
+import { AppError } from "./errors";
+import { decide } from "./matching";
+import { redact } from "./redact";
+import { database } from "./shared-state";
+import type { Household, TaxDocument } from "./types";
+
+type Upload = { fileName: string; text: string | null; reading: Reading | null; file?: StoredFile };
+
+function save(household: Household, { fileName, text, reading, file }: Upload): TaxDocument {
+  // Decided after the AI has answered, on the checklist as it is now: another upload may have arrived meanwhile.
+  const { items, documents } = ofHousehold(household.id);
+  const { itemId, reviewReason } = decide(reading, items, documents);
+  const item = items.find((i) => i.id === itemId);
+  if (item && !reviewReason && item.kind !== "receipt") item.payer ??= reading?.payer ?? null;
+
+  const document: TaxDocument = {
+    id: randomUUID(),
+    householdId: household.id,
+    fileName,
+    uploadedOn: TODAY,
+    status: reviewReason ? "review" : "accepted",
+    kind: reading?.kind ?? "other",
+    payer: reading?.payer ?? null,
+    taxYear: reading?.taxYear ?? null,
+    confidence: reading?.confidence ?? null,
+    itemId,
+    reviewReason,
+    returnReason: null,
+    text,
+    checkedBy: null,
+  };
+  data().documents.push(document);
+  if (file) data().files.set(document.id, file);
+  return document;
+}
+
+function requireOpen(household: Household) {
+  if (household.finishedOn) throw new AppError(409, "Your return is finished, so new papers cannot be added.");
+}
+
+/** The public demo is open to strangers, so nobody can leave a real tax paper there. It takes the samples only. */
+export const acceptsFiles = () => database() === null;
+
+/** A file from the client's own device. Without readable text it goes straight to a person. */
+export async function receiveFile(household: Household, fileName: string, file: StoredFile) {
+  requireOpen(household);
+  const text = file.type === "text/plain" ? redact(new TextDecoder().decode(file.bytes)) : null;
+  const reading = text && (await mayCallClaude()) ? await recognize(text, ofHousehold(household.id).items) : null;
+  return save(household, { fileName, text, reading, file });
+}
+
+/** Sample papers this household has not sent yet. */
+export const samplesFor = (household: Household) =>
+  papers.filter((p) => p.householdId === household.id && !p.uploadedOn && !ofHousehold(household.id).documents.some((d) => d.fileName === p.fileName));
+
+export async function receiveSample(household: Household, paperId: string) {
+  requireOpen(household);
+  const paper = samplesFor(household).find((p) => p.id === paperId);
+  if (!paper) throw new AppError(404, "This sample was not found.");
+  const text = paper.text && redact(paper.text);
+  const reading = text && (await mayCallClaude()) ? await recognize(text, ofHousehold(household.id).items) : paper.recorded;
+  return save(household, { fileName: paper.fileName, text, reading });
+}

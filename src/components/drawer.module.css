@@ -1,0 +1,14 @@
+.drawer { width: min(460px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); box-shadow: -16px 0 40px rgb(20 22 26 / 0.08); }
+.drawer::backdrop { background: rgb(20 22 26 / 0.18); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; }
+.head h2 { min-width: 0; overflow-wrap: anywhere; font-size: 22px; line-height: 1.25; font-weight: 550; letter-spacing: -0.028em; }
+.body { display: grid; gap: 22px; padding: 4px 24px 24px; }
+.body > p:not([role]) { color: var(--ink-3); }
+
+/* A list of names with one gray line, or of labels with a value. */
+.body :is(ul, dl) { border-top: 1px solid var(--line); }
+.body :is(li, dl > div) { padding: 13px 0; border-bottom: 1px solid var(--line); }
+.body li small { display: block; font-size: 15px; }
+.body dl > div { display: flex; justify-content: space-between; gap: 20px; }
+.body dt { color: var(--ink-3); }
+.body dd { text-align: right; }
