@@ -8,7 +8,7 @@ import { data, ofHousehold, type StoredFile } from "./data/store";
 import { AppError } from "./errors";
 import { decide } from "./matching";
 import { redact } from "./redact";
-import { database } from "./shared-state";
+import { isPublicDemo } from "./shared-state";
 import type { Household, TaxDocument } from "./types";
 
 type Upload = { fileName: string; text: string | null; reading: Reading | null; file?: StoredFile };
@@ -46,7 +46,7 @@ function requireOpen(household: Household) {
 }
 
 /** The public demo is open to strangers, so nobody can leave a real tax paper there. It takes the samples only. */
-export const acceptsFiles = () => database() === null;
+export const acceptsFiles = () => !isPublicDemo();
 
 /** A file from the client's own device. Without readable text it goes straight to a person. */
 export async function receiveFile(household: Household, fileName: string, file: StoredFile) {
