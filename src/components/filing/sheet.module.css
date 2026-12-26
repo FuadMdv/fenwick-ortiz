@@ -1,0 +1,32 @@
+.desk { padding: 32px; border-radius: 16px; background: var(--frame); }
+.sheet { display: flex; flex-direction: column; gap: 28px; max-width: 640px; min-height: 620px; margin-inline: auto; padding: 36px 40px 32px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); }
+
+.sheet header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
+.sheet h3 { font-size: 18px; }
+.sheet header p { grid-area: 2 / 1; font-size: 24px; line-height: 1.2; font-weight: 550; letter-spacing: -0.03em; }
+.sheet header b { grid-area: 1 / 2 / 3; font-size: 52px; line-height: 0.95; font-weight: 550; letter-spacing: -0.05em; }
+
+.sheet ul li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 60px; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); color: var(--ink-3); }
+.sheet ul b { font-weight: 550; color: var(--ink); }
+.sheet ul span:last-child { text-align: right; }
+
+.sheet ol { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; margin-top: auto; }
+.sheet ol li { min-width: 0; }
+.sheet i { display: block; height: 56px; padding: 8px 4px 0; overflow: hidden; border-bottom: 1.5px solid var(--line-strong); font: 30px/1.4 "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; letter-spacing: 0; white-space: nowrap; }
+.sheet [data-next] i { border-bottom: 3px solid var(--orange); }
+.sheet small { display: block; margin-top: 6px; }
+
+/* The newest signature is written from left to right. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet i[data-newest] { animation: write 700ms ease-out; }
+  @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+}
+
+@media (max-width: 860px) {
+  .desk { padding: 12px; }
+  .sheet { min-height: 0; padding: 22px 18px; }
+  .sheet ul li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .sheet ul span:nth-child(2) { grid-row: 2; }
+  .sheet ol { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .sheet header b { font-size: 40px; }
+}

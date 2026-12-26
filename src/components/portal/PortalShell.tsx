@@ -13,6 +13,7 @@ const EXAMPLES = [
   { id: "okafor", label: "Okafor, new client" },
   { id: "aldridge", label: "Aldridge, everything in" },
   { id: "osborne", label: "Osborne, in preparation" },
+  { id: "jamison", label: "Jamison, one signature missing" },
 ];
 
 export function PortalShell({ children }: { children: React.ReactNode }) {
@@ -28,6 +29,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         <nav>
           <Link href="/portal" aria-current={path === "/portal" ? "page" : undefined}>Documents</Link>
           <Link href="/portal/questions" aria-current={path === "/portal/questions" ? "page" : undefined}>Questions{open ? ` ${open}` : ""}</Link>
+          {data?.signing && <Link href="/portal/sign" aria-current={path === "/portal/sign" ? "page" : undefined}>Sign and pay</Link>}
         </nav>
         <span>{data?.household.members}</span>
       </header>

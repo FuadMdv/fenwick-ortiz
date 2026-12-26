@@ -2,7 +2,7 @@
 
 Every spring an accounting office chases clients for missing W-2s and 1099s, and nobody knows which returns can start.
 Here each household gets a checklist built from last year's return. Uploads are sorted and ticked off. Staff see which
-returns have everything and what the others still wait for.
+returns have everything and what the others still wait for. A finished return is checked by a partner, signed by the client, filed and paid.
 
 The firm, the people and the papers are made up. "Today" is always Tuesday, March 9, 2027.
 
@@ -16,8 +16,11 @@ The firm, the people and the papers are made up. "Today" is always Tuesday, Marc
 | `/households` | Where everyone stands. One bar of all returns that filters the list, and how many papers each household has sent. |
 | `/households/harper` | What is still missing here. Every paper asked for as a tile, and one next step. |
 | `/review` | Where an unclear paper belongs. Beside each word the AI read stands how it fits the checklist. Orange does not fit. |
+| `/filing` | What every finished return waits for. The return lies on the desk, and the first empty signature line is orange. |
+| `/invoices` | What clients have not paid yet. The price follows from the papers in the return. Partners only. |
 | `/season` | Whether the office is ahead of last year, for the firm or one preparer. Partners only. |
 | `/portal` | What a client still has to send. Made for a phone first. A new client answers one question at a time instead. |
+| `/portal/sign` | The client signs by typing their name, and sees the invoice. A joint return needs both people. |
 
 ![The review queue: a K-1 with the words the AI read, and what does not fit](docs/review.png)
 
@@ -80,4 +83,7 @@ The public demo takes the sample papers only, so nobody can leave a real tax doc
   is added in `src/lib/intake.ts`.
 - Reminders appear in the client's portal. No email or text message is sent.
 - The office's own tables in `supabase/migrations` are tested but not connected. The change belongs in `src/lib/data/store.ts`.
-- Signing the engagement letter and paying the invoice are not built.
+- "File with the IRS" only marks the return as sent. Nothing is filed, and the answers of the IRS are example data.
+- A typed name is not yet a legal signature: it needs an identity check first. The engagement letter is not signed here.
+- Invoices are marked as paid by hand. No payment is taken.
+- Signatures and invoices have no tables in `supabase/migrations` yet.

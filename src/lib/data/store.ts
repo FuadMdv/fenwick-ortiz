@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { database, postgresState, type SharedState } from "../shared-state";
-import type { ChecklistItem, Household, Question, Reminder, Staff, TaxDocument } from "../types";
+import type { ChecklistItem, Filing, Household, Question, Reminder, Staff, TaxDocument } from "../types";
 import { buildSeed } from "./seed";
 
 /** The bytes of an uploaded paper, kept apart from the records and only served through a signed link. */
@@ -14,6 +14,8 @@ export type Data = {
   documents: TaxDocument[];
   questions: Question[];
   reminders: Reminder[];
+  /** Finished returns by household id. */
+  filings: Record<string, Filing>;
   files: Map<string, StoredFile>;
 };
 

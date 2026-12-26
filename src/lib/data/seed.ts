@@ -6,6 +6,7 @@ import { decide } from "../matching";
 import { redact } from "../redact";
 import { checkReminder } from "../reminders";
 import type { ChecklistItem, Household, LastYearReturn, PastSeason, Question, TaxDocument } from "../types";
+import { addFilings } from "./filings";
 import { entries, type Entry } from "./households";
 import type { Data } from "./store";
 
@@ -69,7 +70,7 @@ export function buildSeed(): Data {
       { id: "theo", name: "Theo Lindqvist", role: "preparer" },
       { id: "june", name: "June Abara", role: "preparer" },
     ],
-    households: [], items: {}, documents: [], questions: [], reminders: [], files: new Map(),
+    households: [], items: {}, documents: [], questions: [], reminders: [], filings: {}, files: new Map(),
   };
 
   entries.forEach((entry, index) => {
@@ -83,6 +84,7 @@ export function buildSeed(): Data {
       pastSeason: lastYear && pastSeason(index, items),
       startedOn: thisYear(entry.started),
       finishedOn: thisYear(entry.finished),
+      sentBack: null,
     };
     const documents = arrivedDocuments(entry, id, items, data.documents.length);
     const questions = openQuestion(entry, id);
@@ -110,5 +112,6 @@ export function buildSeed(): Data {
       itemId, reviewReason, returnReason: null, text: paper.text && redact(paper.text), checkedBy: null,
     });
   }
+  addFilings(data);
   return data;
 }

@@ -32,3 +32,11 @@ already on our desk.
 **Clients and staff have separate sessions.** A staff route never reads the client cookie, and the other way round.
 
 **Last year is compared by weekday.** 364 days back, so a Tuesday meets a Tuesday.
+
+**The step of a finished return is worked out too.** It follows from who checked, who signed, when it was filed and what the
+IRS said. A return cannot be "ready to file" with a signature missing.
+
+**Nobody types a price.** The invoice counts the papers that are in the return, and goes out when a partner approves it.
+
+**One sheet for the office and the client.** Both see the same papers and the same signature lines. The reason for a rejection
+stays in the office.

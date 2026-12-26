@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, FileSearch, Files, FolderCheck, Search, Smartphone, Users } from "lucide-react";
+import { CalendarRange, FileSearch, Files, FolderCheck, PenLine, Receipt, Search, Smartphone, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -20,7 +20,8 @@ export function OfficeShell({ children }: { children: ReactNode }) {
     { href: "/", label: "Ready to start", short: "Ready", icon: <FolderCheck />, count: menu?.ready },
     { href: "/households", label: "Households", short: "Clients", icon: <Users /> },
     { href: "/review", label: "Review queue", short: "Review", icon: <FileSearch />, count: menu?.toCheck },
-    ...(isPartner ? [{ href: "/season", label: "Season", short: "Season", icon: <CalendarRange /> }] : []),
+    { href: "/filing", label: "Sign and file", short: "Sign", icon: <PenLine />, count: menu?.toFile },
+    ...(isPartner ? [{ href: "/invoices", label: "Invoices", short: "Invoices", icon: <Receipt /> }, { href: "/season", label: "Season", short: "Season", icon: <CalendarRange /> }] : []),
   ];
   const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 

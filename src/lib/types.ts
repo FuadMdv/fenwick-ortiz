@@ -89,6 +89,21 @@ export type Household = {
   pastSeason: PastSeason | null;
   startedOn: string | null;
   finishedOn: string | null;
+  /** What a partner wants changed. It stays until the return is finished again. */
+  sentBack: { note: string; by: string; on: string } | null;
+};
+
+export type Invoice = { number: string; lines: { name: string; amount: number }[]; sentOn: string; paidOn: string | null };
+
+/** What happened to a return after the preparer finished it. Kept by household id. */
+export type Filing = {
+  checkedBy: string | null;
+  checkedOn: string | null;
+  signatures: { name: string; on: string }[];
+  /** The day it last went to the IRS. */
+  filedOn: string | null;
+  answer: { on: string; accepted: boolean; reason: string | null } | null;
+  invoice: Invoice | null;
 };
 
 export type Staff = { id: string; name: string; role: "partner" | "preparer" };

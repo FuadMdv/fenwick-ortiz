@@ -5,6 +5,8 @@
 .lead h1 { font-size: 40px; line-height: 1.04; font-weight: 550; letter-spacing: -0.045em; text-wrap: balance; }
 .lead > p { font-size: 18px; color: var(--ink-2); }
 
+.sign { justify-self: start; height: 56px; margin-top: 12px; padding-inline: 26px; border-radius: 14px; font-size: 18px; }
+
 .progress { display: grid; gap: 10px; margin: 10px 0 12px; }
 .progress span { height: 12px; border-radius: 6px; background: var(--waiting); }
 .progress i { display: block; height: 100%; border-radius: 6px; background: var(--orange); transition: width 220ms; }

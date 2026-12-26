@@ -5,6 +5,7 @@ import { data, ofHousehold } from "./data/store";
 import { AppError } from "./errors";
 import { lastYearAhead, seasonField, type FieldPaper } from "./field";
 import { fileLink } from "./file-links";
+import { countForUs, filingRow } from "./filing-office";
 import { FORM_KINDS, itemName, CHECKLIST_KINDS, type FormKind } from "./forms";
 import { byDeadline, deadlineOf, itemState, lastUpload, readinessOf, waitingFor, type ItemState } from "./readiness";
 import { checkReminder } from "./reminders";
@@ -142,6 +143,8 @@ export function householdView(viewer: Staff, id: string) {
     dependents: household.lastYear?.dependents ?? 0,
     isNew: household.lastYear === null,
     extensionFiled: household.extensionFiled,
+    filingStep: filingRow(household)?.step ?? null,
+    sentBack: household.sentBack && { note: household.sentBack.note, by: staffName(household.sentBack.by) },
     preparerId: household.preparerId,
     // Only a partner may hand a household to someone else.
     preparers: viewer.role === "partner" ? data().staff.filter((s) => s.role === "preparer").map(({ id, name }) => ({ id, name })) : [],
@@ -236,6 +239,7 @@ export function menuView(viewer: Staff) {
     people: data().staff.map(({ id, name, role }) => ({ id, name, role })),
     ready: visibleHouseholds(viewer).map(summary).filter((h) => h.stage === "Not started" && h.group === "ready").length,
     toCheck: documentsToCheck(viewer).length,
+    toFile: countForUs(viewer),
   };
 }
 export type MenuView = ReturnType<typeof menuView>;
@@ -256,6 +260,8 @@ export function finishReturn(viewer: Staff, id: string) {
   if (!household.startedOn || household.finishedOn) throw new AppError(409, "Only a return in preparation can be finished.");
   if (documents.some((d) => d.status === "review")) throw new AppError(409, "A new upload is waiting for a check. Look at it first.");
   household.finishedOn = TODAY;
+  household.sentBack = null;
+  data().filings[id] = { checkedBy: null, checkedOn: null, signatures: [], filedOn: null, answer: null, invoice: null };
 }
 
 export function assignPreparer(viewer: Staff, id: string, preparerId: string) {

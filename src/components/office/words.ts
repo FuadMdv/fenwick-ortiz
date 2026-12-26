@@ -1,7 +1,13 @@
+import type { FilingStep } from "@/lib/filing";
 import type { ItemState } from "@/lib/readiness";
 import type { Confidence, ReturnReason, ReviewReason } from "@/lib/types";
 
 export const STATE_NAME: Record<ItemState, string> = { received: "In", review: "To check", missing: "Missing", "not-this-year": "Not this year" };
+
+/** Where a finished return stands, in a few words. */
+export const FILING_STEP: Record<FilingStep, string> = {
+  check: "Partner check", sign: "With the client to sign", file: "Signed, ready to file", sent: "Sent to the IRS", rejected: "Rejected by the IRS", accepted: "Accepted by the IRS",
+};
 
 const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 /** "Nine returns": small numbers as words, for the first words of a heading. */

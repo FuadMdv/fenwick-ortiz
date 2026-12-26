@@ -1,5 +1,7 @@
 "use client";
 
+import { PenLine } from "lucide-react";
+import Link from "next/link";
 import { Loading } from "@/components/ui";
 import { useApi } from "@/components/useApi";
 import type { PortalView } from "@/lib/portal";
@@ -12,12 +14,14 @@ const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "E
 const inWords = (n: number) => NUMBERS[n] ?? String(n);
 
 /** One headline and one sentence that say where the client stands and what happens next. */
-function standing({ stage, lines, questions, preparer, otherUploads }: PortalView) {
+function standing({ stage, lines, questions, preparer, otherUploads, signing }: PortalView) {
   const missing = lines.filter((line) => line.state === "missing").length;
   const inCheck = lines.filter((line) => line.state === "review").length + otherUploads.filter((d) => d.isBeingChecked).length;
   const unanswered = questions.filter((q) => q.answer === null).length;
 
-  if (stage === "finished") return { headline: "Your 2026 return is finished", next: "There is nothing else to send." };
+  if (signing?.acceptedOn) return { headline: "Your 2026 return is filed", next: "The IRS accepted it. There is nothing else to send." };
+  if (signing?.signers.some((signer) => !signer.signedOn)) return { headline: "Your return is ready to sign", next: "We file it as soon as everyone has signed." };
+  if (stage === "finished") return { headline: "Your 2026 return is finished", next: signing ? "It is signed, and we take care of the filing." : "A partner checks it now. Then we ask you to sign it." };
   if (stage === "started") return { headline: "We are working on your return", next: `${preparer} has everything and is preparing it now.` };
   if (missing > 0) return { headline: `${inWords(missing)} ${missing === 1 ? "document" : "documents"} to go`, next: `${preparer} starts your return when ${missing === 1 ? "it arrives" : "they arrive"}.` };
   if (unanswered > 0) return { headline: `${inWords(unanswered)} ${unanswered === 1 ? "answer" : "answers"} to go`, next: `${preparer} can start your return after that.` };
@@ -40,6 +44,7 @@ export function DocumentsScreen() {
       <section className={styles.lead}>
         <h1>{headline}</h1>
         <p>{next}</p>
+        {data.signing?.signers.some((signer) => !signer.signedOn) && <Link className={`btn btn-main ${styles.sign}`} href="/portal/sign"><PenLine /> Sign the return</Link>}
         {needed.length > 0 && (
           <div className={styles.progress}>
             <span><i style={{ width: `${(arrived / needed.length) * 100}%` }} /></span>

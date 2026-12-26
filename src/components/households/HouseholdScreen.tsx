@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { DocumentDrawer } from "@/components/office/DocumentDrawer";
-import { count, countInWords } from "@/components/office/words";
+import { count, countInWords, FILING_STEP } from "@/components/office/words";
 import { Loading, PageHead } from "@/components/ui";
 import { useAction, useApi } from "@/components/useApi";
 import { shortDay } from "@/lib/clock";
@@ -31,9 +31,12 @@ export function HouseholdScreen({ id }: { id: string }) {
         {stage === "waiting" && household.toCheck > 0 && !reminder.allowed && <Link className="btn btn-main" href="/review">Check the upload</Link>}
         {stage === "waiting" && !(household.toCheck > 0 && !reminder.allowed) && <button className="btn btn-main" title={reminder.allowed ? undefined : reminder.why} disabled={busy || !reminder.allowed} onClick={() => run("/api/staff/reminders", "POST", { householdIds: [id] })}>{reminder.allowed || household.noChecklist ? "Send a reminder" : "Reminded this week"}</button>}
         {stage === "ready" && <button className="btn btn-main" disabled={busy} onClick={() => change({ action: "start" })}>Start this return</button>}
-        {stage === "working" && <button className="btn btn-main" disabled={busy} onClick={() => change({ action: "finish" })}>Mark as finished</button>}
+        {stage === "working" && <button className="btn btn-main" disabled={busy} onClick={() => change({ action: "finish" })}>Send to the partner check</button>}
+        {household.filingStep && household.filingStep !== "accepted" && <Link className="btn" href="/filing">Open sign and file</Link>}
       </PageHead>
       {refusal && <p className="problem" role="alert">{refusal}</p>}
+
+      {household.sentBack && <p className={styles.note}><b>{household.sentBack.by} sent this return back.</b> {household.sentBack.note}</p>}
 
       <PaperTiles household={household} onOpen={setOpen} />
 
@@ -64,6 +67,7 @@ export function HouseholdScreen({ id }: { id: string }) {
               )}</dd>
             </div>
             <div><dt>Due</dt><dd>{shortDay(household.deadline)}{household.extensionFiled && ", extended"}</dd></div>
+            {household.filingStep && <div><dt>Now</dt><dd>{FILING_STEP[household.filingStep]}</dd></div>}
             <div><dt>Last year</dt><dd>{household.isNew ? "New client" : `${household.state}, ${household.dependents === 0 ? "no dependents" : count(household.dependents, "dependent")}`}</dd></div>
           </dl>
         </section>

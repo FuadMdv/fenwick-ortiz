@@ -1,0 +1,36 @@
+.invoices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 16px 24px 32px; }
+.invoices h2 { font-size: 18px; letter-spacing: -0.02em; }
+
+.bar { display: flex; gap: 4px; }
+.bar li { display: grid; grid-template-columns: auto minmax(0, 1fr); flex-basis: 0; min-width: 150px; align-items: baseline; gap: 0 8px; }
+.bar b { font-size: 34px; line-height: 1.2; font-weight: 500; letter-spacing: -0.04em; }
+.bar span { color: var(--ink-3); white-space: nowrap; }
+.bar i { grid-column: 1 / -1; height: 14px; margin-top: 8px; border-radius: 4px; }
+.bar [data-part="paid"] i { background: var(--ink); }
+.bar [data-part="late"] i { background: var(--orange); }
+.bar [data-part="notDue"] i { background: var(--past); }
+
+.rows { margin-top: 8px; }
+.rows button { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 90px; align-items: center; gap: 16px; width: 100%; min-height: 52px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; color: var(--ink-2); }
+.rows button:hover { background: var(--soft); }
+.rows b { font-weight: 550; color: var(--ink); }
+.rows b:last-child { text-align: right; }
+.late { font-weight: 550; color: var(--accent); }
+
+.lines > div { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 1px solid var(--line); }
+.lines dt { color: var(--ink-2); }
+.lines > div:last-child { align-items: baseline; border-color: var(--ink); }
+.lines > div:last-child dt { color: var(--ink); }
+.lines > div:last-child dd { font-size: 28px; font-weight: 550; letter-spacing: -0.035em; }
+
+.drawer { display: grid; justify-items: start; gap: 24px; }
+.drawer > :is(p, dl) { width: 100%; }
+.drawer > p:first-child { display: flex; justify-content: space-between; gap: 16px; }
+
+@media (max-width: 860px) {
+  .invoices { padding: 20px 16px 28px; }
+  .bar { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .rows button { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 12px 0; }
+  .rows b:last-child { grid-area: 1 / 2; }
+  .rows span:nth-child(3) { text-align: right; }
+}

@@ -15,6 +15,8 @@
 .papers [data-state="not-this-year"] b { color: var(--ink-3); }
 .none { padding: 72px 24px; border-radius: 16px; background: var(--frame); font-size: 18px; text-align: center; color: var(--ink-2); }
 
+.note { padding: 16px 20px; border-radius: 16px; background: var(--frame); }
+
 .details { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; padding-top: 16px; }
 .details h2 { margin-bottom: 6px; font-size: 18px; letter-spacing: -0.02em; }
 .details :is(li, dl > div) { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 32px; padding: 13px 0; }
