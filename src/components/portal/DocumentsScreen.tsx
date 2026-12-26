@@ -30,6 +30,12 @@ function standing({ stage, lines, questions, preparer, otherUploads, signing }: 
   return { headline: "All your documents are in", next: `${preparer} will start your return soon.` };
 }
 
+/** A paper as a small page, with its form and who sent it. A missing one is only an outline. */
+function PaperSheet({ line: { name, state } }: { line: PortalView["lines"][number] }) {
+  const [form, sender] = name.split(" from ");
+  return <li data-missing={state === "missing" || undefined}><b>{form}</b>{sender}</li>;
+}
+
 /** What do I still have to send? The list of a new client is built from questions, so all of those come first. */
 export function DocumentsScreen() {
   const { data, error } = useApi<PortalView>("/api/portal");
@@ -47,8 +53,10 @@ export function DocumentsScreen() {
         {data.signing?.signers.some((signer) => !signer.signedOn) && <Link className={`btn btn-main ${styles.sign}`} href="/portal/sign"><PenLine /> Sign the return</Link>}
         {needed.length > 0 && (
           <div className={styles.progress}>
-            <span><i style={{ width: `${(arrived / needed.length) * 100}%` }} /></span>
             <b>{arrived} of {needed.length} are in</b>
+            <ul aria-hidden="true">
+              {needed.toSorted((a, b) => Number(a.state === "missing") - Number(b.state === "missing")).map((line) => <PaperSheet key={line.id} line={line} />)}
+            </ul>
           </div>
         )}
         {data.stage === "collecting" && data.lines.length > 0 && <Upload samples={data.samples} usesSavedAnswers={data.usesSavedAnswers} acceptsFiles={data.acceptsFiles} isNeeded={arrived < needed.length} />}
