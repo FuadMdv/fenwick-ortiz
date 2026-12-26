@@ -22,7 +22,7 @@ const TABS: { tab: Tab; label: string; icon: ReactNode }[] = [
 ];
 const tabOf = ({ group, heldBy }: HouseholdSummary): Tab => (group === "ready" ? "ready" : heldBy);
 
-/** Every return nobody has started is a folder. An orange one is complete and can be opened today. */
+/** Every return nobody has started is a folder. A complete one can be opened today. */
 export function ReturnFolders({ rows }: { rows: HouseholdSummary[] }) {
   const [tab, setTab] = useState<Tab>("ready");
   const [showsAll, setShowsAll] = useState(false);

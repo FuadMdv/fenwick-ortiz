@@ -11,6 +11,7 @@ import type { QueueView } from "@/lib/office";
 import { FilingDesk } from "./FilingDesk";
 import { ReturnFolders } from "./ReturnFolders";
 import { SeasonCard } from "./SeasonCard";
+import { SeasonFigures } from "./SeasonFigures";
 import { WeekPapers } from "./WeekPapers";
 import styles from "./home.module.css";
 
@@ -39,10 +40,11 @@ export function HomeScreen() {
         </button>
       </header>
 
+      <SeasonFigures view={data} ready={ready} />
       <ReturnFolders rows={data.rows} />
-      <FilingDesk filing={data.filing} toCheck={data.toCheck} />
-      <SeasonCard view={data} ready={ready} chosen={week?.[0] ?? null} onChoose={setWeek} />
+      <SeasonCard view={data} chosen={week?.[0] ?? null} onChoose={setWeek} />
       {week && <WeekPapers key={week[0]} view={data} week={week} onClose={() => setWeek(null)} />}
+      <FilingDesk filing={data.filing} toCheck={data.toCheck} />
       {isReminding && <RemindersDrawer rows={toRemind} onClose={() => setIsReminding(false)} />}
     </div>
   );

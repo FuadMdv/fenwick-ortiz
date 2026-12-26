@@ -1,15 +1,4 @@
-/* One card: three figures on the left, the weeks on the right. */
-.season { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-width: 0; border: 1px solid var(--line); border-radius: 18px; }
-
-.figures { display: grid; border-right: 1px solid var(--line); }
-.figure { display: flex; flex-direction: column; justify-content: center; padding: 14px 24px; }
-.figure + .figure { border-top: 1px solid var(--line); }
-.figure h2 { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; }
-.figure h2 svg { color: var(--accent); }
-.figure p { color: var(--ink-3); white-space: nowrap; }
-.figure strong { margin-right: 10px; color: var(--ink); font-size: 38px; line-height: 1.25; font-weight: 550; letter-spacing: -0.04em; }
-
-.weeks { display: flex; flex-direction: column; min-width: 0; padding: 20px 24px 16px; }
+.weeks { display: flex; flex-direction: column; min-width: 0; padding: 20px 24px 16px; border: 1px solid var(--line); border-radius: 18px; }
 .weeks header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
 .weeks h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; letter-spacing: -0.02em; }
 .weeks h2 svg { color: var(--ink-3); }
@@ -41,17 +30,11 @@
 .columns button:is(:hover, :focus-visible) .tip { display: block; }
 
 @media (max-width: 1100px) {
-  .season { grid-template-columns: minmax(0, 1fr); }
-  .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); border-right: 0; border-bottom: 1px solid var(--line); }
-  .figure + .figure { border-top: 0; border-left: 1px solid var(--line); }
   .label { display: none; }
   .columns button:nth-child(4n + 1) .label, .columns [data-now] .label, .columns button:last-child .label { display: block; }
   .columns button:nth-child(5) .label { display: none; }
 }
 @media (max-width: 860px) {
-  .figures { grid-template-columns: minmax(0, 1fr); }
-  .figure { padding: 12px 16px; }
-  .figure + .figure { border-top: 1px solid var(--line); border-left: 0; }
   .weeks { padding: 16px 16px 10px; }
   .chart { height: 180px; }
   .columns button:nth-child(4n + 1):not(:first-child, [data-now]) .label { display: none; }
