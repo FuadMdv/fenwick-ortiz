@@ -13,11 +13,11 @@ The firm, the people and the papers are made up. "Today" is always Tuesday, Marc
 | Address | What it is for |
 | --- | --- |
 | `/` | Ready to start. Papers by week up to April 15, which returns can start today, who holds up the rest, and one upload ready to file. |
-| `/households` | Where everyone stands. One bar of all returns that filters the list, and how many papers each household has sent. |
+| `/households` | Where everyone stands. A folder for each household, with the papers that came and the gaps that are left, and one bar of all returns that filters them. |
 | `/households/harper` | What is still missing here. Every paper asked for as a tile, and one next step. |
 | `/review` | Where an unclear paper belongs. Beside each word the AI read stands how it fits the checklist. Orange does not fit. |
 | `/filing` | What every finished return waits for. The return lies on the desk, and the first empty signature line is orange. |
-| `/invoices` | What clients have not paid yet. The price follows from the papers in the return. Partners only. |
+| `/invoices` | What clients have not paid yet, late first, with the chosen invoice on the desk. The price follows from the papers in the return. Partners only. |
 | `/season` | Whether the office is ahead of last year, for the firm or one preparer. Partners only. |
 | `/portal` | What a client still has to send. Made for a phone first. A new client answers one question at a time instead. |
 | `/portal/sign` | The client signs by typing their name, and sees the invoice. A joint return needs both people. |

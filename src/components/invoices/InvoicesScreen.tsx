@@ -1,11 +1,10 @@
 "use client";
 
-import { Check, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Drawer } from "@/components/Drawer";
 import { count } from "@/components/office/words";
-import { Loading, PageHead } from "@/components/ui";
+import { Empty, Loading, PageHead } from "@/components/ui";
 import { useAction, useApi } from "@/components/useApi";
 import { shortDay } from "@/lib/clock";
 import { dollars } from "@/lib/filing";
@@ -15,69 +14,81 @@ import styles from "./invoices.module.css";
 
 type Row = InvoicesView["open"][number];
 
-/** What did clients not pay yet? One bar for all invoices, and the unpaid ones below it. */
+/** What did clients not pay yet? The late invoices stand first, and the chosen one lies on the desk. */
 export function InvoicesScreen() {
   const { data, error } = useApi<InvoicesView>("/api/staff/invoices");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [chosenId, setChosenId] = useState<string | null>(null);
   if (!data) return <Loading error={error} />;
 
   const { open, paid, totals } = data;
-  const parts = [
-    { id: "paid", name: "Paid", amount: totals.paid },
-    { id: "late", name: "Late", amount: totals.late },
-    { id: "notDue", name: "Not due yet", amount: totals.notDue },
-  ].filter((part) => part.amount > 0);
-  const chosen = [...open, ...paid].find((row) => row.id === openId);
+  const groups = [
+    { id: "late", name: "Late", amount: totals.late, rows: open.filter((row) => row.daysLate) },
+    { id: "notDue", name: "Not due yet", amount: totals.notDue, rows: open.filter((row) => !row.daysLate) },
+    { id: "paid", name: "Paid", amount: totals.paid, rows: paid },
+  ].filter((group) => group.rows.length);
+  const picked = [...open, ...paid].find((row) => row.id === chosenId);
+  const chosen = picked ?? groups[0]?.rows[0];
 
   return (
-    <div className={styles.invoices}>
+    <div className={styles.invoices} data-picked={Boolean(picked)}>
       <PageHead title={open.length ? `${dollars(totals.late + totals.notDue)} is not paid yet` : "Every invoice is paid"} note="An invoice goes out with the return, and clients have two weeks." />
-      <ul className={styles.bar}>
-        {parts.map(({ id, name, amount }) => <li key={id} data-part={id} style={{ flexGrow: amount }}><b>{dollars(amount)}</b><span>{name}</span><i /></li>)}
-      </ul>
-      <Invoices title="Unpaid" rows={open} onOpen={setOpenId} />
-      <Invoices title="Paid" rows={paid} onOpen={setOpenId} />
-      {chosen && <InvoiceDrawer row={chosen} onClose={() => setOpenId(null)} />}
+      {!chosen ? <Empty title="No invoices yet">The first one goes out with the first return.</Empty> : (
+        <div className={styles.work}>
+          <nav aria-label="Invoices">
+            {groups.map(({ id, name, amount, rows }) => (
+              <section key={id} data-part={id}>
+                <h2>{name}<b>{dollars(amount)}</b></h2>
+                <ul>
+                  {rows.map((row) => (
+                    <li key={row.id}>
+                      <button aria-current={row === chosen} onClick={() => setChosenId(row.id)}>
+                        <b>{row.members}</b><b>{dollars(row.total)}</b>
+                        <span>{dayOf(row)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </nav>
+          <ChosenInvoice key={chosen.id} row={chosen} onStay={() => setChosenId(chosen.id)} onBack={() => setChosenId(null)} />
+        </div>
+      )}
     </div>
-  );
-}
-
-function Invoices({ title, rows, onOpen }: { title: string; rows: Row[]; onOpen: (id: string) => void }) {
-  if (!rows.length) return null;
-  return (
-    <section>
-      <h2>{title}</h2>
-      <ul className={styles.rows}>
-        {rows.map((row) => (
-          <li key={row.id}>
-            <button onClick={() => onOpen(row.id)}>
-              <b>{row.members}</b>
-              <span>Invoice {row.number}</span>
-              <span className={row.daysLate ? styles.late : undefined}>{dayOf(row)}</span>
-              <b>{dollars(row.total)}</b>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
 const dayOf = ({ paidOn, daysLate, dueOn }: Row) => (paidOn ? `Paid ${shortDay(paidOn)}` : daysLate ? `${count(daysLate, "day")} late` : `Due ${shortDay(dueOn)}`);
 
-function InvoiceDrawer({ row, onClose }: { row: Row; onClose: () => void }) {
+/** The invoice as the client got it, with the one thing the office does with it. */
+function ChosenInvoice({ row, onStay, onBack }: { row: Row; onStay: () => void; onBack: () => void }) {
   const { run, busy, error } = useAction();
-  const setPaid = (paid: boolean) => run(`/api/staff/invoices/${row.id}`, "PATCH", { paid });
+  const setPaid = (paid: boolean) => {
+    onStay();
+    void run(`/api/staff/invoices/${row.id}`, "PATCH", { paid });
+  };
   return (
-    <Drawer title={`Invoice ${row.number}`} onClose={onClose}>
-      <div className={styles.drawer}>
-        <p><Link href={`/households/${row.id}`}>{row.members}</Link><span className={row.daysLate ? styles.late : undefined}>{dayOf(row)}</span></p>
-        <InvoiceLines lines={row.lines} total={row.total} />
-        {row.paidOn
-          ? <button className="btn" disabled={busy} onClick={() => setPaid(false)}><Undo2 /> Not paid after all</button>
-          : <button className="btn btn-main" disabled={busy} onClick={() => setPaid(true)}><Check /> Mark as paid</button>}
-        {error && <p className="problem" role="alert">{error}</p>}
+    <section className={styles.chosen}>
+      <button className={styles.back} onClick={onBack}><ArrowLeft /> All invoices</button>
+      <div className={styles.desk}>
+        <article className={styles.sheet} aria-label={`Invoice ${row.number}`}>
+          <header>
+            <div><h3>Invoice</h3><p>Fenwick & Ortiz</p></div>
+            <b>{row.number}</b>
+          </header>
+          <dl className={styles.facts}>
+            <div><dt>For</dt><dd><Link href={`/households/${row.id}`}>{row.members}</Link></dd></div>
+            <div><dt>{row.paidOn ? "Paid" : "Due"}</dt><dd>{shortDay(row.paidOn ?? row.dueOn)}{row.daysLate > 0 && !row.paidOn && <span className={styles.late}>{count(row.daysLate, "day")} late</span>}</dd></div>
+          </dl>
+          <InvoiceLines lines={row.lines} total={row.total} />
+          <footer>
+            {row.paidOn
+              ? <button className="btn" disabled={busy} onClick={() => setPaid(false)}><Undo2 /> Not paid after all</button>
+              : <button className="btn btn-main" disabled={busy} onClick={() => setPaid(true)}><Check /> Mark as paid</button>}
+            {error && <p className="problem" role="alert">{error}</p>}
+          </footer>
+        </article>
       </div>
-    </Drawer>
+    </section>
   );
 }

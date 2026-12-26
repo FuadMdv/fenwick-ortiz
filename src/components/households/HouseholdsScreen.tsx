@@ -8,10 +8,10 @@ import { useApi } from "@/components/useApi";
 import { DEADLINE, shortDay } from "@/lib/clock";
 import type { HouseholdsView, HouseholdSummary } from "@/lib/office";
 import { STAGES, stageOf, type StageId } from "@/lib/stages";
-import { PaperCount } from "./PaperCount";
+import { Folder } from "./Folder";
 import styles from "./households.module.css";
 
-/** Where does everyone stand? A bar of all returns that filters the list, and how many papers each household has sent. */
+/** Where does everyone stand? A bar of all returns that filters the folders. Each folder shows the papers that came and the gaps that are left. */
 export function HouseholdsScreen({ search }: { search: string }) {
   const { data, error } = useApi<HouseholdsView>("/api/staff/households");
   const [stage, setStage] = useState<StageId | null>(null);
@@ -37,21 +37,9 @@ export function HouseholdsScreen({ search }: { search: string }) {
               </button>
             ))}
           </div>}
-          <table className={styles.table}>
-            <thead>
-              <tr><th>Household</th><th>Status</th><th>Papers in</th><th>Preparer</th></tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td><Link href={`/households/${row.id}`}>{row.members}</Link></td>
-                  <td data-stage={stageOf(row)}>{status(row)}</td>
-                  <td><PaperCount row={row} /></td>
-                  <td>{row.preparer}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className={styles.folders}>
+            {rows.map((row) => <li key={row.id}><Folder row={row} status={status(row)} /></li>)}
+          </ul>
         </>
       )}
     </div>
