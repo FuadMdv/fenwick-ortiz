@@ -1,0 +1,27 @@
+.week { padding: 16px 24px 10px; border: 1px solid var(--line); border-radius: 18px; }
+.week header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.week h2 { font-size: 18px; letter-spacing: -0.02em; }
+.week header button { padding: 0; border: 0; background: none; color: var(--ink-3); }
+.week header button:hover { color: var(--ink); }
+
+.week ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0 40px; margin-top: 6px; }
+.week ul[data-busy] { opacity: 0.6; }
+.week li { display: flex; align-items: center; gap: 14px; min-height: 62px; border-top: 1px solid var(--line); }
+.week li div { flex: 1; min-width: 0; }
+.week li div a { font-weight: 550; text-decoration: none; }
+.week li div a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.week li small { display: block; overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The color of the paper in the chart above. */
+.week li i { flex: none; width: 13px; height: 13px; border-radius: 3px; background: var(--orange); }
+.week li [data-state="completes"] { background: var(--ink); }
+.week li [data-state="last-year"] { background: var(--past); }
+.week li [data-state="missing"] { border: 1.5px solid var(--ink-3); background: none; }
+
+.week li > :is(button, a) { display: grid; place-items: center; flex: none; min-width: 88px; height: 38px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); font-weight: 550; text-decoration: none; }
+.week li > button:disabled { border-color: transparent; color: var(--ink-3); font-weight: 450; cursor: default; }
+
+@media (max-width: 860px) {
+  .week { padding-inline: 16px; }
+  .week ul { grid-template-columns: minmax(0, 1fr); }
+}

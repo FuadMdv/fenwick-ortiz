@@ -7,7 +7,7 @@ import styles from "./season.module.css";
 
 type SeasonProps = { view: QueueView; ready: number; chosen: string | null; onChoose: (week: string[]) => void };
 
-/** Where the season stands in three figures, and the papers of every week. A click on a week lists its papers below. */
+/** Where the season stands in three figures, and the papers of every week. A click on a week lists its papers under it. */
 export function SeasonCard({ view, ready, chosen, onChoose }: SeasonProps) {
   const complete = view.started + view.finished + ready;
   const lead = complete - view.completeByNowLastYear;

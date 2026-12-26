@@ -6,7 +6,7 @@ returns have everything and what the others still wait for. A finished return is
 
 The firm, the people and the papers are made up. "Today" is always Tuesday, March 9, 2027.
 
-![Which returns can start today](docs/home.png)
+![Folders of the returns that can start today, and a new paper to file](docs/home.png)
 
 ## Screens
 

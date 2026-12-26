@@ -1,19 +1,32 @@
-.card { display: flex; flex-direction: column; min-width: 0; padding: 20px 24px 24px; border: 1px solid var(--line); border-radius: 18px; }
-.card[data-busy] { opacity: 0.7; }
-.card h2 { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 18px; letter-spacing: -0.02em; }
-.card h2 svg { color: var(--ink-3); }
+/* The paper lies on the desk and runs off its lower edge. */
+.desk { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; min-height: 340px; padding: 0 36px; border-radius: 20px; background: var(--frame); overflow: hidden; }
+.desk[data-busy] { opacity: 0.7; }
 
-.paper { margin: 14px 0 16px; padding: 18px; border-radius: 14px; background: var(--frame); }
-.paper header { display: flex; align-items: center; gap: 13px; }
-.paper header i { display: grid; place-items: center; flex: none; color: var(--orange); }
-.paper h3 { font-size: 18px; line-height: 1.25; letter-spacing: -0.02em; }
-.paper dl { display: grid; gap: 12px; margin-top: 18px; }
-.paper dt { font-size: 15px; color: var(--ink-3); }
-.paper dd { color: var(--ink-2); overflow-wrap: anywhere; }
-.paper mark { background: none; color: var(--ink); font-weight: 600; box-shadow: 0 2px var(--orange); }
+.paper { margin-top: 32px; padding: 26px 32px 32px; border-radius: 6px 6px 0 0; background: var(--paper); box-shadow: 0 2px 4px rgb(20 22 28 / 0.05), 0 12px 32px rgb(20 22 28 / 0.09); }
+.paper h4 { margin: 0; padding-bottom: 16px; border-bottom: 2px solid var(--ink); font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; }
+.paper dl { display: grid; grid-template-columns: 1fr 1fr; }
+.paper dl div { padding: 12px 14px 14px 0; border-bottom: 1px solid var(--line-strong); }
+.paper dl div:nth-child(2n) { padding-left: 16px; border-left: 1px solid var(--line-strong); }
+.paper dt { font-size: 14px; color: var(--ink-3); }
+.paper dd { font-size: 17px; overflow-wrap: anywhere; }
+.paper mark { padding: 1px 4px; margin-inline: -4px; border-radius: 4px; background: #ffe1d3; color: inherit; font-weight: 600; }
 
-.question { margin: auto 0 14px; }
-.question a { font-weight: 550; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.question { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 32px 0; }
+.question h2 { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.question h3 { margin: 10px 0; font-size: 28px; line-height: 1.15; font-weight: 550; letter-spacing: -0.035em; text-wrap: balance; }
+.question p { color: var(--ink-2); }
+.question a:not(.file) { color: var(--ink); font-weight: 550; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
 
-.file { display: flex; align-items: center; justify-content: center; gap: 9px; flex: none; height: 48px; border: 0; border-radius: 12px; background: var(--orange); color: var(--ink); font-weight: 550; text-decoration: none; }
-.file:hover:not(:disabled) { background: #ff7340; }
+.file { display: inline-flex; align-items: center; gap: 9px; height: 48px; margin-top: 22px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 550; text-decoration: none; }
+.file:hover:not(:disabled) { background: #34363c; }
+
+@media (max-width: 1100px) {
+  .desk { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px; }
+  .question { order: -1; padding: 24px 4px 0; }
+  .paper { margin-top: 24px; padding: 20px; }
+}
+@media (max-width: 560px) {
+  .paper dl { grid-template-columns: minmax(0, 1fr); }
+  .paper dl div:nth-child(2n) { padding-left: 0; border-left: 0; }
+  .file { width: 100%; justify-content: center; }
+}

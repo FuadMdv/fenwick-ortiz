@@ -18,7 +18,7 @@
 .upload[data-busy] label { opacity: 0.55; }
 .upload label { height: 60px; border-radius: 14px; font-size: 18px; }
 /* While something is missing, sending it is the main thing to do. */
-.upload[data-needed] .camera { border-color: var(--orange); background: var(--orange); }
+.upload[data-needed] .camera { border-color: var(--ink); background: var(--ink); color: #fff; }
 .upload label:focus-within { outline: 2px solid var(--ink-3); outline-offset: 2px; }
 .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .upload [role="status"] p { padding-top: 4px; font-weight: 550; }
@@ -54,6 +54,6 @@
   .upload[data-over] .file { outline: 3px solid var(--ink); outline-offset: 3px; }
   .upload .camera { display: none; }
   .upload .file span { display: inline; white-space: pre; }
-  .upload[data-needed] .file { border-color: var(--orange); background: var(--orange); }
-  .upload[data-needed] .file:hover { border-color: #ff7340; background: #ff7340; }
+  .upload[data-needed] .file { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .upload[data-needed] .file:hover { border-color: #34363c; background: #34363c; }
 }
