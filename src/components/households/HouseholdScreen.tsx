@@ -2,27 +2,37 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { DocumentDrawer } from "@/components/office/DocumentDrawer";
+import { useEffect, useRef, useState } from "react";
 import { count, countInWords, FILING_STEP } from "@/components/office/words";
 import { Loading, PageHead } from "@/components/ui";
 import { useAction, useApi } from "@/components/useApi";
 import { shortDay } from "@/lib/clock";
-import type { DocumentView, HouseholdView } from "@/lib/office";
+import type { HouseholdView } from "@/lib/office";
 import { stageOf } from "@/lib/stages";
-import { PaperTiles } from "./PaperTiles";
+import { inOrder, OpenFolder } from "./OpenFolder";
+import { MissingPaper, OpenPaper } from "./OpenPaper";
+import folder from "./folder.module.css";
 import styles from "./household.module.css";
 
-/** What is still missing here? Every paper we asked for as a tile, and one next step. */
+/** What is still missing here? The open folder, one paper of it to read, and one next step. */
 export function HouseholdScreen({ id }: { id: string }) {
   const { data: household, error } = useApi<HouseholdView>(`/api/staff/households/${id}`);
   const { run, busy, error: refusal } = useAction();
-  const [open, setOpen] = useState<DocumentView | null>(null);
+  const [askedId, setAskedId] = useState<string | null>(null);
+  const paper = useRef<HTMLDivElement>(null);
+  // On a phone the paper lies under the folder, so a press brings it into view.
+  useEffect(() => { if (askedId) paper.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [askedId]);
   if (!household) return <Loading error={error} />;
 
   const change = (body: object) => run(`/api/staff/households/${id}`, "PATCH", body);
   const stage = stageOf(household);
-  const { otherDocuments, questions, reminders, reminder, lines } = household;
+  const { otherDocuments, questions, reminders, reminder, lines, answers } = household;
+  const papers = inOrder(lines);
+  /** Until somebody asks for a paper, the one that needs us or the client lies open. */
+  const chosenId = askedId ?? (papers.find(({ state }) => state === "review") ?? papers.find(({ state }) => state === "missing") ?? papers[0])?.id ?? null;
+  const line = lines.find(({ id }) => id === chosenId);
+  const document = line ? line.document : otherDocuments.find(({ id }) => id === chosenId);
+  const hasTalk = questions.length + reminders.length + otherDocuments.length > 0;
 
   return (
     <div className={styles.household}>
@@ -38,25 +48,8 @@ export function HouseholdScreen({ id }: { id: string }) {
 
       {household.sentBack && <p className={styles.note}><b>{household.sentBack.by} sent this return back.</b> {household.sentBack.note}</p>}
 
-      <PaperTiles household={household} onOpen={setOpen} />
-
-      <div className={styles.details}>
-        <section>
-          <h2>With the client</h2>
-          <ul>
-            {questions.map((q) => <li key={q.id}><span>{q.text}</span><b data-open={q.answer === null || undefined}>{q.answer === null ? "No answer yet" : q.answer === "yes" ? "Yes" : "No"}</b></li>)}
-            {otherDocuments.map((d) => (
-              <li key={d.id}>
-                <span>{d.status === "review" ? <Link href="/review">{d.fileName}</Link> : <button onClick={() => setOpen(d)}>{d.fileName}</button>}</span>
-                <b data-open={d.status === "review" || undefined}>{d.status === "review" ? "Needs our check" : d.status === "returned" ? "Sent back" : "Extra copy"}</b>
-              </li>
-            ))}
-            {reminders.map((r) => <li key={r.id}><span title={r.text}>Reminder from {r.sentBy}</span><b>{shortDay(r.sentOn)}</b></li>)}
-            {questions.length + reminders.length + otherDocuments.length === 0 && <li><span>No questions and no reminders so far</span></li>}
-          </ul>
-        </section>
-        <section>
-          <h2>Return</h2>
+      <div className={folder.desk}>
+        <OpenFolder household={household} chosenId={chosenId} onChoose={setAskedId}>
           <dl>
             <div>
               <dt><label htmlFor="preparer">Preparer</label></dt>
@@ -67,12 +60,33 @@ export function HouseholdScreen({ id }: { id: string }) {
               )}</dd>
             </div>
             <div><dt>Due</dt><dd>{shortDay(household.deadline)}{household.extensionFiled && ", extended"}</dd></div>
-            {household.filingStep && <div><dt>Now</dt><dd>{FILING_STEP[household.filingStep]}</dd></div>}
-            <div><dt>Last year</dt><dd>{household.isNew ? "New client" : `${household.state}, ${household.dependents === 0 ? "no dependents" : count(household.dependents, "dependent")}`}</dd></div>
+            {household.filingStep
+              ? <div><dt>Now</dt><dd>{FILING_STEP[household.filingStep]}</dd></div>
+              : <div><dt>Last year</dt><dd>{household.isNew ? "New client" : `${household.state}, ${household.dependents === 0 ? "no dependents" : count(household.dependents, "dependent")}`}</dd></div>}
           </dl>
-        </section>
+        </OpenFolder>
+        <div key={chosenId} ref={paper} className={folder.place}>
+          {document ? <OpenPaper document={document} line={line} canReopen={document.status === "accepted" && stage !== "finished"} />
+            : line ? <MissingPaper line={line} reminders={reminders} />
+              : <p className={folder.empty}>{answers > 0 ? "The checklist fills itself from the client’s answers." : "Nothing to ask for. Talk to the client about what they earned in 2026."}</p>}
+        </div>
       </div>
-      {open && <DocumentDrawer document={open} reason={lines.find((line) => line.document?.id === open.id)?.reason} canReopen={open.status === "accepted" && stage !== "finished"} onClose={() => setOpen(null)} />}
+
+      {hasTalk && (
+        <section className={styles.talk}>
+          <h2>With the client</h2>
+          <ul>
+            {questions.map((q) => <li key={q.id}><span>{q.text}</span><b data-open={q.answer === null || undefined}>{q.answer === null ? "No answer yet" : q.answer === "yes" ? "Yes" : "No"}</b></li>)}
+            {otherDocuments.map((d) => (
+              <li key={d.id}>
+                <button onClick={() => setAskedId(d.id)}>{d.fileName}</button>
+                <b data-open={d.status === "review" || undefined}>{d.status === "review" ? "Needs our check" : d.status === "returned" ? "Sent back" : "Extra copy"}</b>
+              </li>
+            ))}
+            {reminders.map((r) => <li key={r.id}><span title={r.text}>Reminder from {r.sentBy}</span><b>{shortDay(r.sentOn)}</b></li>)}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

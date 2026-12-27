@@ -39,12 +39,14 @@ export function FilingScreen() {
       <PageHead title={`${countInWords(rows.length - accepted, "return")} on the way to the IRS`} note={`${count(accepted, "return")} accepted this season`} />
       <div className={styles.work}>
         <nav aria-label="Finished returns">
-          {groups.map((group) => (
-            <section key={group.step} data-step={group.step}>
-              <h2>{group.name} <span>{group.rows.length}</span></h2>
-              <ul>{group.rows.map((row) => <li key={row.id}><button aria-current={row === chosen} onClick={() => setChosenId(row.id)}>{row.members}</button></li>)}</ul>
-            </section>
-          ))}
+          {groups.map(({ step, name, rows: ofStep }) => {
+            const heading = <h2>{name} <span>{ofStep.length}</span></h2>;
+            const list = <ul>{ofStep.map((row) => <li key={row.id}><button aria-current={row === chosen} onClick={() => setChosenId(row.id)}>{row.members}</button></li>)}</ul>;
+            // An accepted return is done, so those stay folded.
+            return step === "accepted"
+              ? <details key={step} data-step={step} open={ofStep.includes(chosen)}><summary>{heading}</summary>{list}</details>
+              : <section key={step} data-step={step}>{heading}{list}</section>;
+          })}
         </nav>
         {chosen && <ChosenReturn key={chosen.id} row={chosen} canCheck={canCheck} onStay={() => setChosenId(chosen.id)} onBack={() => setChosenId(null)} />}
       </div>

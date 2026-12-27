@@ -2,6 +2,9 @@
 .sign > section { display: grid; gap: 14px; min-width: 0; }
 .sign h1 { font-size: 40px; line-height: 1.04; font-weight: 550; letter-spacing: -0.045em; text-wrap: balance; }
 .sign h2 { margin-top: 30px; font-size: 22px; font-weight: 550; letter-spacing: -0.028em; }
+.waiting { display: grid; justify-items: start; gap: 18px; width: min(100%, 640px); margin-inline: auto; padding: 72px 0; }
+.waiting h1 { font-size: clamp(40px, 5vw, 52px); line-height: 1.04; font-weight: 550; letter-spacing: -0.045em; text-wrap: balance; }
+.waiting .next { margin-bottom: 10px; font-size: 18px; color: var(--ink-2); }
 .sign > section > p { color: var(--ink-3); }
 .sign > section > .next { font-size: 18px; color: var(--ink-2); }
 

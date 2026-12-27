@@ -1,0 +1,85 @@
+/* The folder of one household lies open: the papers stand in it on the left, the chosen one lies next to it. */
+.desk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 44px; margin-top: 8px; padding: 28px 44px 28px 28px; border-radius: 16px; background: var(--frame); }
+
+/* ---------- The folder, the same one as on Ready to start ---------- */
+
+.folder { --back: #3a3e47; position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 440px; padding-top: 48px; }
+.folder::before { content: ""; position: absolute; inset: 38px 0 20px; border-radius: 0 16px 0 0; background: var(--back); }
+.tab { position: absolute; top: 0; left: 0; width: 44%; height: 40px; padding: 10px 18px 0; border-radius: 14px 14px 0 0; background: var(--back); color: #fff; font-weight: 550; }
+
+.folder ul { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; padding: 18px 18px 0; }
+/* Every paper covers the lower part of the one behind it, also of the one pulled out. */
+.folder li { position: relative; z-index: 0; flex: none; height: 74px; }
+.folder li button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; width: 100%; height: 124px; padding: 12px 16px; border: 1px solid #cdd2db; border-radius: 6px 6px 0 0; background: #eceef2; text-align: left; line-height: 1.35; transition: translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background 160ms; }
+.folder li b { font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; }
+.folder li span { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.folder li small { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+.folder li button:hover { background: var(--paper); translate: 0 -8px; }
+/* The chosen paper is pulled out to the side it is read on. */
+.folder li button[aria-pressed="true"] { border-color: var(--paper); background: var(--paper); translate: 34px 0; }
+.folder [data-state="review"] small { font-weight: 550; color: #b43505; }
+.folder [data-state="missing"] button { border: 1.5px dashed #ff9166; background: #4a4e58; }
+.folder [data-state="missing"] :is(b, span, small) { color: #ffb394; }
+.folder [data-state="missing"] button[aria-pressed="true"] { border-color: var(--orange); background: var(--paper); }
+.folder [data-state="missing"] button[aria-pressed="true"] :is(b, span, small) { color: var(--accent); }
+.folder [data-state="not-this-year"] :is(b, span, small) { color: var(--ink-3); }
+
+.front { position: relative; padding: 20px 22px; border-radius: 16px; background: #22252b; color: #fff; }
+.front dl { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 6px 20px; }
+.front dt { color: #b3b9c4; font-size: 15px; }
+.front dd { margin-top: 2px; font-weight: 550; }
+.front select { max-width: 100%; padding: 0 22px 0 0; border: 0; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b3b9c4' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right center; color: inherit; font-weight: inherit; cursor: pointer; }
+.front option { color: var(--ink); }
+
+/* ---------- The paper next to it ---------- */
+
+.place { display: grid; min-width: 0; scroll-margin-bottom: 84px; }
+.paper { display: flex; flex-direction: column; min-width: 0; padding: 36px 40px 32px; border-radius: 4px; background: var(--paper); box-shadow: 0 0 0 1px var(--line), 0 14px 36px rgb(20 22 28 / 0.08); }
+.paper header { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 20px; border-bottom: 2px solid var(--ink); }
+.paper header small { font-size: 16px; }
+.paper h2 { margin: 6px 0 4px; font-size: 52px; line-height: 1; font-weight: 550; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+.paper header p { grid-column: 1; font-size: 20px; letter-spacing: -0.02em; }
+.paper header b { grid-area: 1 / 2; font-size: 18px; }
+.reason { margin-top: 26px; font-size: 24px; line-height: 1.35; letter-spacing: -0.025em; text-wrap: balance; }
+.problem { margin-top: 20px; font-size: 18px; font-weight: 550; color: var(--accent); }
+.text { margin-top: 20px; color: var(--ink-2); line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.paper dl { margin-top: auto; padding-top: 28px; }
+.paper dl div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; padding: 13px 0; border-top: 1px solid var(--line); }
+.paper dl div:first-child { border-top: 0; }
+.paper dt { color: var(--ink-3); }
+.paper dd { overflow-wrap: anywhere; }
+.paper footer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.paper footer:empty { display: none; }
+.paper[data-missing] { background: none; box-shadow: none; outline: 2px dashed var(--orange); outline-offset: -2px; }
+.paper[data-missing] { align-self: start; min-height: 400px; }
+.paper[data-missing] header { border-color: var(--line-strong); }
+.paper[data-missing] header b { color: var(--accent); }
+.paper[data-missing="not-this-year"] { outline-color: var(--past); }
+.paper[data-missing="not-this-year"] header :is(b, h2) { color: var(--ink-3); }
+.empty { place-self: center; max-width: 26em; font-size: 18px; text-align: center; color: var(--ink-2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .folder li { animation: stand 420ms backwards cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .paper { animation: pull 380ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes stand { from { translate: 0 70px; } }
+  @keyframes pull { from { opacity: 0; translate: -72px 0; rotate: -1.5deg; } }
+}
+
+@media (max-width: 1240px) {
+  .desk { gap: 36px; padding-right: 28px; }
+  .paper { padding: 28px; }
+  .paper h2 { font-size: 40px; }
+  .paper dl div { grid-template-columns: 104px minmax(0, 1fr); }
+  .front dl { grid-template-columns: 1fr auto; }
+}
+@media (max-width: 860px) {
+  .desk { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 14px; }
+  .folder { min-height: 0; }
+  .folder ul { padding: 14px 12px 0; }
+  .folder li { height: 52px; }
+  .reason { margin-top: 18px; font-size: 20px; }
+  .folder li button { padding-inline: 12px; }
+  .folder li button[aria-pressed="true"] { translate: 0 -4px; }
+  .paper { padding: 22px 18px; }
+  .paper h2 { font-size: 36px; }
+}

@@ -14,12 +14,12 @@ The firm, the people and the papers are made up. "Today" is always Tuesday, Marc
 | --- | --- |
 | `/` | Ready to start. The days left until April 15, a folder for each return that can start today, and one upload ready to file. |
 | `/households` | Where everyone stands. A folder for each household, with the papers that came and the gaps that are left, and one bar of all returns that filters them. |
-| `/households/harper` | What is still missing here. Every paper asked for as a tile, and one next step. |
+| `/households/harper` | What is still missing here. The open folder with every paper asked for, one of them pulled out to read, and one next step. |
 | `/review` | Where an unclear paper belongs. Beside each word the AI read stands how it fits the checklist. Orange does not fit. |
 | `/filing` | What every finished return waits for. The return lies on the desk, and the first empty signature line is orange. |
 | `/invoices` | What clients have not paid yet, late first, with the chosen invoice on the desk. The price follows from the papers in the return. Partners only. |
 | `/season` | Whether the office is ahead of last year, for the firm or one preparer, and on request the papers that came week by week. Partners only. |
-| `/portal` | What a client still has to send, with every paper as a small page and the missing ones as outlines. Made for a phone first. A new client answers one question at a time instead. |
+| `/portal` | What a client still has to send, as one folder: the papers that are in, and the missing ones with the reason we ask. A file can be dropped anywhere on it. Made for a phone first. A new client answers one question at a time instead. |
 | `/portal/sign` | The client signs by typing their name, and sees the invoice. A joint return needs both people. |
 
 ![The review queue: a K-1 with the words the AI read, and what does not fit](docs/review.png)

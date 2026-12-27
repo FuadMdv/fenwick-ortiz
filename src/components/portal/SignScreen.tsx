@@ -1,10 +1,11 @@
 "use client";
 
-import { PenLine } from "lucide-react";
+import { FileText, PenLine } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { ReturnSheet } from "@/components/filing/ReturnSheet";
 import { InvoiceLines } from "@/components/invoices/InvoiceLines";
-import { Empty, Loading } from "@/components/ui";
+import { Loading } from "@/components/ui";
 import { useAction, useApi } from "@/components/useApi";
 import { shortDay } from "@/lib/clock";
 import type { PortalView, SigningView } from "@/lib/portal";
@@ -25,7 +26,13 @@ export function SignScreen() {
   const { data, error } = useApi<PortalView>("/api/portal");
   const [typing, setTyping] = useState({ signer: "", text: "" });
   if (!data) return <Loading error={error} />;
-  if (!data.signing) return <Empty title="Nothing to sign yet">We will ask you as soon as your return is finished and checked.</Empty>;
+  if (!data.signing) return (
+    <div className={styles.waiting}>
+      <h1>Nothing to sign yet</h1>
+      <p className={styles.next}>We will ask you as soon as {data.preparer} has finished your return and a partner has checked it.</p>
+      <Link className="btn btn-main" href="/portal"><FileText /> See your documents</Link>
+    </div>
+  );
 
   const { signing, preparer } = data;
   const { signers, invoice, checkedBy } = signing;

@@ -1,0 +1,38 @@
+/* The same folder as in the office, seen by the client: the papers they still owe stand in front. */
+
+.folder { --back: #3a3e47; position: relative; display: flex; flex-direction: column; min-width: 0; padding-top: 48px; }
+.folder::before { content: ""; position: absolute; inset: 38px 0 0; border-radius: 0 16px 16px; background: var(--back); }
+.tab { position: absolute; top: 0; left: 0; min-width: 44%; height: 40px; padding: 10px 18px 0; border-radius: 14px 14px 0 0; background: var(--back); color: #fff; font-weight: 550; }
+
+.folder ul { position: relative; padding: 14px 22px 0; }
+.folder ul:empty { height: 180px; }
+.folder li { position: relative; }
+/* Every sheet reaches down behind the next one. */
+.folder li > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: -34px; padding: 14px 18px 48px; border: 1px solid #cdd2db; border-radius: 6px 6px 0 0; background: #eceef2; line-height: 1.4; }
+.folder li:last-child > div { margin-bottom: 0; }
+.folder li p:first-child { min-width: 0; overflow-wrap: anywhere; }
+.folder li b { margin-right: 6px; font-size: 18px; letter-spacing: -0.02em; }
+.folder li span { color: var(--ink-2); }
+.folder li small { font-size: 15px; color: var(--ink-2); }
+.folder li button { padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 15px; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.folder li button:hover { color: var(--ink); }
+.folder [data-state="not-this-year"] :is(b, span) { color: var(--ink-3); font-weight: 400; }
+
+.folder [data-state="missing"] > div { flex-direction: column; margin-inline: -8px; padding-top: 18px; border: 2px dashed var(--orange); background: var(--paper); transition: translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.folder [data-state="missing"] p + p { max-width: 32em; margin: 2px 0 8px; color: var(--ink-2); }
+.folder [data-state="missing"] b { font-size: 22px; letter-spacing: -0.03em; }
+/* A file held over the folder: the papers make room for it. */
+.folder[data-over] [data-state="missing"] > div { translate: 0 -10px; }
+.folder[data-over] .front { background: #14161a; }
+
+.front { position: relative; padding: 22px; border-radius: 16px; background: #22252b; color: #fff; transition: background 160ms; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .folder li { animation: stand 420ms backwards cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes stand { from { translate: 0 70px; } }
+}
+@media (max-width: 860px) {
+  .folder ul { padding: 12px 16px 0; }
+  .folder li > div { padding-inline: 14px; }
+  .front { padding: 16px; }
+}

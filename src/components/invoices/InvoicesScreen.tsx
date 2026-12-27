@@ -35,9 +35,9 @@ export function InvoicesScreen() {
       {!chosen ? <Empty title="No invoices yet">The first one goes out with the first return.</Empty> : (
         <div className={styles.work}>
           <nav aria-label="Invoices">
-            {groups.map(({ id, name, amount, rows }) => (
-              <section key={id} data-part={id}>
-                <h2>{name}<b>{dollars(amount)}</b></h2>
+            {groups.map(({ id, name, amount, rows }) => {
+              const heading = <h2>{name}<b>{dollars(amount)}</b></h2>;
+              const list = (
                 <ul>
                   {rows.map((row) => (
                     <li key={row.id}>
@@ -48,8 +48,12 @@ export function InvoicesScreen() {
                     </li>
                   ))}
                 </ul>
-              </section>
-            ))}
+              );
+              // Nobody has to do anything about a paid invoice, so those stay folded.
+              return id === "paid"
+                ? <details key={id} open={rows.includes(chosen)}><summary>{heading}</summary>{list}</details>
+                : <section key={id} data-part={id}>{heading}{list}</section>;
+            })}
           </nav>
           <ChosenInvoice key={chosen.id} row={chosen} onStay={() => setChosenId(chosen.id)} onBack={() => setChosenId(null)} />
         </div>

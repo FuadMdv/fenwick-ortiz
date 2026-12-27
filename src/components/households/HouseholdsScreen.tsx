@@ -11,12 +11,16 @@ import { STAGES, stageOf, type StageId } from "@/lib/stages";
 import { Folder } from "./Folder";
 import styles from "./households.module.css";
 
+/** Three rows of folders on a laptop. */
+const FIRST = 12;
+
 const placeOf = (row: HouseholdSummary) => STAGES.findIndex(({ id }) => id === stageOf(row));
 
 /** Where does everyone stand? A bar of all returns that filters the folders. Each folder shows the papers that came and the gaps that are left. */
 export function HouseholdsScreen({ search }: { search: string }) {
   const { data, error } = useApi<HouseholdsView>("/api/staff/households");
   const [stage, setStage] = useState<StageId | null>(null);
+  const [showsAll, setShowsAll] = useState(false);
   if (!data) return <Loading error={error} />;
 
   const words = search.trim().toLowerCase();
@@ -40,8 +44,9 @@ export function HouseholdsScreen({ search }: { search: string }) {
             ))}
           </div>}
           <ul className={styles.folders}>
-            {rows.map((row) => <li key={row.id}><Folder row={row} status={status(row)} /></li>)}
+            {(showsAll || words ? rows : rows.slice(0, FIRST)).map((row) => <li key={row.id}><Folder row={row} status={status(row)} /></li>)}
           </ul>
+          {!showsAll && !words && rows.length > FIRST && <button className={`btn ${styles.more}`} onClick={() => setShowsAll(true)}>Show all {rows.length}</button>}
         </>
       )}
     </div>

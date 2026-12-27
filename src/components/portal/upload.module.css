@@ -1,0 +1,22 @@
+/* Lies on the dark front of the folder. Sending the next paper is the main thing to do. */
+.upload { display: grid; gap: 10px; }
+.upload[data-busy] label { opacity: 0.55; }
+.upload label { height: 56px; border-radius: 12px; font-size: 18px; }
+.upload label:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+.upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.upload [role="status"] p { padding-top: 4px; font-weight: 550; }
+.camera { border-color: #fff; background: #fff; color: var(--ink); }
+.file { border-color: #575c68; background: none; color: #fff; }
+.file:hover { border-color: #8d95a4; background: none; }
+.file b { font-weight: inherit; }
+.file span { display: none; }
+.samples { font-size: 15px; color: #c3c9d4; }
+.samples p { padding-top: 6px; }
+.samples button { margin-right: 16px; padding: 6px 0; border: 0; background: none; color: #fff; text-decoration: underline; text-decoration-color: #747b88; text-underline-offset: 3px; }
+
+@media (min-width: 861px) {
+  /* With a mouse the folder takes a dropped file; the camera button is for phones. */
+  .camera { display: none; }
+  .file, .file:hover { border-color: #fff; background: #fff; color: var(--ink); }
+  .file span { display: inline; white-space: pre; }
+}

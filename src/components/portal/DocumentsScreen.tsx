@@ -4,10 +4,12 @@ import { PenLine } from "lucide-react";
 import Link from "next/link";
 import { Loading } from "@/components/ui";
 import { useApi } from "@/components/useApi";
+import { shortDay } from "@/lib/clock";
 import type { PortalView } from "@/lib/portal";
-import { DocumentLines } from "./DocumentLines";
+import { ClientFolder } from "./ClientFolder";
+import { QuestionCard } from "./QuestionCard";
 import { QuestionsScreen } from "./QuestionsScreen";
-import { Upload } from "./Upload";
+import { Upload, useUpload } from "./Upload";
 import styles from "./documents.module.css";
 
 const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
@@ -30,38 +32,35 @@ function standing({ stage, lines, questions, preparer, otherUploads, signing }: 
   return { headline: "All your documents are in", next: `${preparer} will start your return soon.` };
 }
 
-/** A paper as a small page, with its form and who sent it. A missing one is only an outline. */
-function PaperSheet({ line: { name, state } }: { line: PortalView["lines"][number] }) {
-  const [form, sender] = name.split(" from ");
-  return <li data-missing={state === "missing" || undefined}><b>{form}</b>{sender}</li>;
-}
-
 /** What do I still have to send? The list of a new client is built from questions, so all of those come first. */
 export function DocumentsScreen() {
   const { data, error } = useApi<PortalView>("/api/portal");
+  const upload = useUpload();
   if (!data) return <Loading error={error} />;
   if (data.isNew && data.questions.some((q) => q.answer === null)) return <QuestionsScreen />;
 
   const { headline, next } = standing(data);
-  const needed = data.lines.filter((line) => line.state !== "not-this-year");
-  const arrived = needed.filter((line) => line.state === "received").length;
+  const { stage, lines, reminder, otherUploads, signing, acceptsFiles } = data;
+  const canSend = stage === "collecting" && lines.length > 0;
+  const openQuestions = stage === "collecting" ? data.questions.filter((q) => q.answer === null) : [];
   return (
     <div className={styles.documents}>
       <section className={styles.lead}>
         <h1>{headline}</h1>
-        <p>{next}</p>
-        {data.signing?.signers.some((signer) => !signer.signedOn) && <Link className={`btn btn-main ${styles.sign}`} href="/portal/sign"><PenLine /> Sign the return</Link>}
-        {needed.length > 0 && (
-          <div className={styles.progress}>
-            <b>{arrived} of {needed.length} are in</b>
-            <ul aria-hidden="true">
-              {needed.toSorted((a, b) => Number(a.state === "missing") - Number(b.state === "missing")).map((line) => <PaperSheet key={line.id} line={line} />)}
-            </ul>
-          </div>
+        <p>{next}{canSend && reminder && ` We asked you on ${shortDay(reminder.sentOn)}.`}</p>
+        {signing?.signers.some((signer) => !signer.signedOn) && <Link className={`btn btn-main ${styles.sign}`} href="/portal/sign"><PenLine /> Sign the return</Link>}
+        {openQuestions.length + otherUploads.length > 0 && (
+          <ul className={styles.also}>
+            {openQuestions.map((question) => <li key={question.id}><QuestionCard question={question} /></li>)}
+            {otherUploads.map((d) => <li key={d.id}><b>{d.fileName}</b><time>{shortDay(d.uploadedOn)}</time><p data-act={d.needsAction || undefined}>{d.note}</p></li>)}
+          </ul>
         )}
-        {data.stage === "collecting" && data.lines.length > 0 && <Upload samples={data.samples} usesSavedAnswers={data.usesSavedAnswers} acceptsFiles={data.acceptsFiles} isNeeded={arrived < needed.length} />}
       </section>
-      <DocumentLines portal={data} />
+      {lines.length > 0 && (
+        <ClientFolder portal={data} onDropFile={canSend && acceptsFiles && !upload.busy ? (file) => void upload.send("file", file) : undefined}>
+          {canSend && <Upload samples={data.samples} usesSavedAnswers={data.usesSavedAnswers} acceptsFiles={acceptsFiles} upload={upload} />}
+        </ClientFolder>
+      )}
     </div>
   );
 }
