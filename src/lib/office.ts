@@ -79,6 +79,19 @@ function summary(household: Household) {
 }
 export type HouseholdSummary = ReturnType<typeof summary>;
 
+const nameOfPaper = (document: TaxDocument, items: ChecklistItem[]) =>
+  document.kind === "other" ? document.fileName : itemName(items.find((item) => item.id === document.itemId) ?? { kind: document.kind, payer: document.payer, title: null });
+
+/** Every paper that came in, the last one on top. */
+function latestPapers(households: Household[]) {
+  return households
+    .flatMap(({ id, name }) => {
+      const { items, documents } = ofHousehold(id);
+      return documents.map((d) => ({ id: d.id, name: nameOfPaper(d, items), household: { id, name }, on: d.uploadedOn, needsPerson: d.status === "review" }));
+    })
+    .sort((a, b) => b.on.localeCompare(a.on));
+}
+
 /** The papers one household sent, the ones it still owes, and what it sent last year from here on. The last one sent completed it, if nothing is open any more. */
 function fieldPapersOf(household: Household): FieldPaper[] {
   const { items, documents } = ofHousehold(household.id);
@@ -87,7 +100,7 @@ function fieldPapersOf(household: Household): FieldPaper[] {
   const arrived = documents.map((d): FieldPaper => ({
     id: d.id,
     householdId: household.id,
-    name: d.kind === "other" ? d.fileName : itemName(items.find((item) => item.id === d.itemId) ?? { kind: d.kind, payer: d.payer, title: null }),
+    name: nameOfPaper(d, items),
     on: d.uploadedOn,
     state: d === last ? "completes" : "other",
   }));
@@ -114,6 +127,7 @@ export function queueView(viewer: Staff) {
     field: seasonField(households.flatMap(fieldPapersOf)),
     names: Object.fromEntries(households.map((h) => [h.id, { name: h.name, preparer: staffName(h.preparerId), stage: stageOf(h) }])),
     toCheck: documentsToCheck(viewer).length,
+    latest: latestPapers(households),
     filing: filingView(viewer),
   };
 }

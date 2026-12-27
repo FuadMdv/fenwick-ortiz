@@ -6,7 +6,7 @@ import type { SeasonView } from "@/lib/office";
 import type { Counts } from "@/lib/season";
 import styles from "./season.module.css";
 
-type FlowProps = { days: string[]; group: SeasonView["groups"][number] };
+type FlowProps = { days: string[]; group: SeasonView["groups"][number]; height?: number };
 
 const HEIGHT = 400;
 const PHONE_HEIGHT = 300;
@@ -22,7 +22,7 @@ const stepFor = (top: number) => (top > 30 ? 20 : top > 12 ? 5 : 2);
  * Finished returns day by day, against the same days last year. The dashed line runs on to the deadline, to show what is
  * still coming.
  */
-export function SeasonFlow({ days, group }: FlowProps) {
+export function SeasonFlow({ days, group, height: wanted = HEIGHT }: FlowProps) {
   // Drawn at the real width, so the text keeps its size on every screen.
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1100);
@@ -37,7 +37,7 @@ export function SeasonFlow({ days, group }: FlowProps) {
   const step = stepFor(households);
   const marks = Array.from({ length: Math.floor(households / step) + 1 }, (_, i) => i * step);
   const isNarrow = width < NARROW;
-  const height = isNarrow ? PHONE_HEIGHT : HEIGHT;
+  const height = isNarrow ? Math.min(PHONE_HEIGHT, wanted) : wanted;
   const floor = height - LABELS;
   const x = (day: number) => LEFT + (day / (days.length - 1)) * (width - LEFT - 6);
   const y = (n: number) => floor - (n / households) * (floor - TOP);
@@ -70,7 +70,7 @@ export function SeasonFlow({ days, group }: FlowProps) {
           <path className={styles.current} d={line(thisYear)} />
           <circle cx={nowAt} cy={y(thisYear[today].finished)} r={6} />
           {hovered !== null && <line className={styles.pointer} x1={x(hovered)} x2={x(hovered)} y1={0} y2={floor} />}
-          {days.map((day, i) => i % (isNarrow ? 28 : 14) === 0 && Math.abs(x(i) - nowAt) > 50 && <text key={day} x={x(i)} y={height - 8} textAnchor={x(i) > width - 60 ? "end" : "start"}>{shortDay(day)}</text>)}
+          {days.map((day, i) => i % (isNarrow ? 28 : 14) === 0 && (x(i) < nowAt - 80 || x(i) > nowAt + 40) && <text key={day} x={x(i)} y={height - 8} textAnchor={x(i) > width - 60 ? "end" : "start"}>{shortDay(day)}</text>)}
         </svg>
 
         <b className={styles.marker} style={{ left: nowAt }}>Today</b>

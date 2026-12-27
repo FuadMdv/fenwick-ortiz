@@ -1,8 +1,7 @@
 "use client";
 
-import { CirclePlay, Clock, SearchCheck } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { count } from "@/components/office/words";
 import { useAction } from "@/components/useApi";
 import { shortDay } from "@/lib/clock";
@@ -12,38 +11,20 @@ import styles from "./folders.module.css";
 /** One row of folders on a laptop. */
 const FIRST = 4;
 /** So many sheets look out of a folder. */
-const SHEETS = 3;
-
-type Tab = "ready" | "client" | "office";
-const TABS: { tab: Tab; label: string; icon: ReactNode }[] = [
-  { tab: "ready", label: "Can start", icon: <CirclePlay /> },
-  { tab: "client", label: "Waiting for papers", icon: <Clock /> },
-  { tab: "office", label: "Our check", icon: <SearchCheck /> },
-];
-const tabOf = ({ group, heldBy }: HouseholdSummary): Tab => (group === "ready" ? "ready" : heldBy);
+const SHEETS = 2;
 
 /** Every return nobody has started is a folder. A complete one can be opened today. */
 export function ReturnFolders({ rows }: { rows: HouseholdSummary[] }) {
-  const [tab, setTab] = useState<Tab>("ready");
   const [showsAll, setShowsAll] = useState(false);
   const { run, busy, error } = useAction();
-  const listed = rows.filter((row) => tabOf(row) === tab);
 
   return (
     <section className={styles.returns} aria-label="Returns nobody has started">
-      <header>
-        <nav>
-          {TABS.map(({ tab: id, label, icon }) => (
-            <button key={id} aria-pressed={id === tab} onClick={() => { setTab(id); setShowsAll(false); }}>{icon} {label} <b>{rows.filter((row) => tabOf(row) === id).length}</b></button>
-          ))}
-        </nav>
-        {listed.length > FIRST && <button onClick={() => setShowsAll(!showsAll)}>{showsAll ? "Show fewer" : `Show all ${listed.length}`}</button>}
-      </header>
       {error && <p className="problem" role="alert">{error}</p>}
-      {listed.length === 0 && <p>Nothing here right now.</p>}
+      {rows.length === 0 && <p>Nothing here right now.</p>}
       <ul data-busy={busy || undefined}>
-        {(showsAll ? listed : listed.slice(0, FIRST)).map((row) => (
-          <li key={row.id} data-ready={tab === "ready" || undefined}>
+        {(showsAll ? rows : rows.slice(0, FIRST)).map((row) => (
+          <li key={row.id}>
             <Sheets row={row} />
             <div className={styles.front}>
               <Link href={`/households/${row.id}`}>{row.name}</Link>
@@ -53,6 +34,7 @@ export function ReturnFolders({ rows }: { rows: HouseholdSummary[] }) {
           </li>
         ))}
       </ul>
+      {rows.length > FIRST && <button className="btn" onClick={() => setShowsAll(!showsAll)}>{showsAll ? "Show fewer" : `Show all ${rows.length}`}</button>}
     </section>
   );
 }

@@ -6,7 +6,7 @@ returns have everything and what the others still wait for. A finished return is
 
 The firm, the people and the papers are made up. "Today" is always Tuesday, March 9, 2027.
 
-![Folders of the returns that can start today, and the paper the AI read last](docs/home.png)
+![How many returns can start, wait or need a signature, the finished returns against last year, and the folders](docs/home.png)
 
 ## Screens
 

@@ -1,0 +1,27 @@
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tiles > * { position: relative; display: flex; justify-content: space-between; height: 112px; padding: 15px 18px 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--paper); text-align: left; text-decoration: none; }
+.tiles > :hover { background: var(--soft); }
+.tiles [aria-pressed="true"] { border-color: var(--ink); outline: 1px solid var(--ink); }
+.tiles span { color: var(--ink-2); line-height: 1.35; }
+.tiles b { display: block; margin-top: 6px; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -0.045em; color: var(--ink); }
+
+/* The paper stands on the lower edge of its tile and comes up under the cursor. */
+.paper { align-self: flex-end; flex: none; width: 80px; height: 84px; margin-bottom: -8px; transition: transform 180ms; }
+.tiles > :hover .paper { transform: translateY(-6px); }
+.paper [data-sheet] { fill: #fff; stroke: #cdd2db; stroke-width: 1.5; }
+.paper [data-fold] { fill: var(--frame); stroke: #cdd2db; stroke-width: 1.5; }
+.paper [data-line] { fill: #dadee6; }
+.paper [data-lit] { fill: #ffd3bf; }
+.paper [data-mark] { fill: none; stroke: var(--orange); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.paper[data-missing] [data-sheet] { stroke: var(--orange); stroke-dasharray: 5 4; }
+.paper[data-missing] [data-fold] { fill: none; stroke: var(--orange); stroke-dasharray: 5 4; }
+.paper[data-missing] [data-line] { fill: var(--frame); }
+
+@media (max-width: 1180px) { .paper { width: 64px; } }
+@media (max-width: 860px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tiles > * { padding: 13px 12px 0 14px; }
+  .tiles span { position: relative; z-index: 1; white-space: nowrap; }
+  .paper { position: absolute; right: 12px; bottom: 0; width: 56px; height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) { .paper { transition: none; } }
