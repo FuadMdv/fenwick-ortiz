@@ -6,19 +6,19 @@ returns have everything and what the others still wait for. A finished return is
 
 The firm, the people and the papers are made up. "Today" is always Tuesday, March 9, 2027.
 
-![The season in three figures, folders of the returns that can start today, and the papers by week](docs/home.png)
+![Folders of the returns that can start today, and the paper the AI read last](docs/home.png)
 
 ## Screens
 
 | Address | What it is for |
 | --- | --- |
-| `/` | Ready to start. Papers by week up to April 15, which returns can start today, who holds up the rest, and one upload ready to file. |
+| `/` | Ready to start. The days left until April 15, a folder for each return that can start today, and one upload ready to file. |
 | `/households` | Where everyone stands. A folder for each household, with the papers that came and the gaps that are left, and one bar of all returns that filters them. |
 | `/households/harper` | What is still missing here. Every paper asked for as a tile, and one next step. |
 | `/review` | Where an unclear paper belongs. Beside each word the AI read stands how it fits the checklist. Orange does not fit. |
 | `/filing` | What every finished return waits for. The return lies on the desk, and the first empty signature line is orange. |
 | `/invoices` | What clients have not paid yet, late first, with the chosen invoice on the desk. The price follows from the papers in the return. Partners only. |
-| `/season` | Whether the office is ahead of last year, for the firm or one preparer. Partners only. |
+| `/season` | Whether the office is ahead of last year, for the firm or one preparer, and the papers that came week by week. Partners only. |
 | `/portal` | What a client still has to send, with every paper as a small page and the missing ones as outlines. Made for a phone first. A new client answers one question at a time instead. |
 | `/portal/sign` | The client signs by typing their name, and sees the invoice. A joint return needs both people. |
 

@@ -11,28 +11,28 @@
 .returns ul[data-busy] { opacity: 0.6; }
 
 /* A folder: the back with its tab, the papers in it, and the front with the name. */
-.returns li { --back: #d5dae3; --front: #eef0f4; position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 256px; padding-top: 22px; }
+.returns li { --back: #3a3e47; --front: #22252b; position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 312px; padding-top: 22px; }
 .returns li::before { content: ""; position: absolute; inset: 14px 0 20px; border-radius: 0 14px 0 0; background: var(--back); }
 .returns li::after { content: ""; position: absolute; top: 0; left: 0; width: 42%; height: 15px; border-radius: 10px 10px 0 0; background: var(--back); }
 
 .sheets { position: relative; display: grid; flex: 1; align-content: end; padding: 12px 14px 0; }
-.sheets span { height: 58px; margin-bottom: -22px; padding: 8px 12px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 6px 6px 0 0; background: var(--paper); color: var(--ink); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; transition: transform 180ms; }
+.sheets span { height: 58px; margin-bottom: -22px; padding: 8px 12px; overflow: hidden; border: 1px solid #cdd2db; border-radius: 6px 6px 0 0; background: var(--paper); color: var(--ink); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; transition: transform 180ms; }
 .sheets span:nth-last-child(2) { margin-inline: 4px; }
 .sheets span:nth-last-child(3) { margin-inline: 8px; }
 .sheets [data-missing] { border: 1.5px dashed var(--accent); color: var(--accent); }
-.returns li:hover .sheets span { transform: translateY(-5px); }
+.returns li:hover .sheets span { transform: translateY(-9px); }
 
-.front { position: relative; padding: 16px 16px 14px; border-radius: 12px; background: var(--front); }
+.front { position: relative; padding: 18px 18px 16px; border-radius: 14px; background: var(--front); color: #d3d7df; transform-origin: bottom; transition: transform 180ms; }
+/* The front leans open under the cursor and the papers come up. */
+.returns li:hover .front { transform: perspective(700px) rotateX(-9deg); }
 .front a { text-decoration: none; }
-.front > a { font-size: 21px; font-weight: 600; letter-spacing: -0.025em; }
+.front > a { color: #fff; font-size: 23px; font-weight: 600; letter-spacing: -0.025em; }
 .front > a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .front footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
 .front footer span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .front footer :is(button, a) { display: grid; place-items: center; flex: none; min-width: 78px; height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--paper); color: var(--ink); font-weight: 600; }
 .front footer :is(button, a):hover:not(:disabled) { background: #f7f8fa; }
-.returns li[data-ready] footer button { background: var(--ink); color: #fff; }
-.returns li[data-ready] footer button:hover:not(:disabled) { background: #34363c; }
-.front footer button:disabled { background: none; color: var(--ink-3); font-weight: 450; cursor: default; }
+.front footer button:disabled { background: none; color: #a2a8b4; font-weight: 450; cursor: default; }
 
 @media (max-width: 1180px) { .returns ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) {

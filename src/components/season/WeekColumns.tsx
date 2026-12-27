@@ -4,7 +4,7 @@ import { count } from "@/components/office/words";
 import { addDays, shortDay } from "@/lib/clock";
 import type { FieldDay, FieldPaper } from "@/lib/field";
 import { SAME_WEEKDAY_LAST_YEAR } from "@/lib/season";
-import styles from "./season.module.css";
+import styles from "./weeks.module.css";
 
 const STEP = 20;
 /** From the ground up. */

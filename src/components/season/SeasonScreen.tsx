@@ -7,6 +7,7 @@ import { useApi } from "@/components/useApi";
 import type { SeasonView } from "@/lib/office";
 import type { Counts } from "@/lib/season";
 import { STAGES } from "@/lib/stages";
+import { PapersByWeek } from "./PapersByWeek";
 import { SeasonFlow } from "./SeasonFlow";
 import styles from "./season.module.css";
 
@@ -65,6 +66,7 @@ export function SeasonScreen() {
           })}
         </ul>
       </section>
+      <PapersByWeek />
     </div>
   );
 }

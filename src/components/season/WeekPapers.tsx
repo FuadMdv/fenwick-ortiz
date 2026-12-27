@@ -6,7 +6,7 @@ import { useAction } from "@/components/useApi";
 import { addDays, shortDay } from "@/lib/clock";
 import type { QueueView } from "@/lib/office";
 import { SAME_WEEKDAY_LAST_YEAR } from "@/lib/season";
-import { NextStep } from "./ReturnFolders";
+import { NextStep } from "@/components/home/ReturnFolders";
 import styles from "./week.module.css";
 
 type WeekProps = { view: QueueView; week: string[]; onClose: () => void };
