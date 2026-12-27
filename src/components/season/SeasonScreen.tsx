@@ -33,6 +33,7 @@ function sizes(group: Group) {
 export function SeasonScreen() {
   const { data, error } = useApi<SeasonView>("/api/staff/season");
   const [groupId, setGroupId] = useState("everyone");
+  const [showsWeeks, setShowsWeeks] = useState(false);
   if (!data) return <Loading error={error} />;
 
   const [everyone, ...preparers] = data.groups;
@@ -66,7 +67,7 @@ export function SeasonScreen() {
           })}
         </ul>
       </section>
-      <PapersByWeek />
+      {showsWeeks ? <PapersByWeek /> : <button className={`btn ${styles.more}`} onClick={() => setShowsWeeks(true)}>Show papers by week</button>}
     </div>
   );
 }

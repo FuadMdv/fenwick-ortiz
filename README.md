@@ -18,7 +18,7 @@ The firm, the people and the papers are made up. "Today" is always Tuesday, Marc
 | `/review` | Where an unclear paper belongs. Beside each word the AI read stands how it fits the checklist. Orange does not fit. |
 | `/filing` | What every finished return waits for. The return lies on the desk, and the first empty signature line is orange. |
 | `/invoices` | What clients have not paid yet, late first, with the chosen invoice on the desk. The price follows from the papers in the return. Partners only. |
-| `/season` | Whether the office is ahead of last year, for the firm or one preparer, and the papers that came week by week. Partners only. |
+| `/season` | Whether the office is ahead of last year, for the firm or one preparer, and on request the papers that came week by week. Partners only. |
 | `/portal` | What a client still has to send, with every paper as a small page and the missing ones as outlines. Made for a phone first. A new client answers one question at a time instead. |
 | `/portal/sign` | The client signs by typing their name, and sees the invoice. A joint return needs both people. |
 

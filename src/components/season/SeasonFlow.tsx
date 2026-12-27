@@ -70,7 +70,7 @@ export function SeasonFlow({ days, group }: FlowProps) {
           <path className={styles.current} d={line(thisYear)} />
           <circle cx={nowAt} cy={y(thisYear[today].finished)} r={6} />
           {hovered !== null && <line className={styles.pointer} x1={x(hovered)} x2={x(hovered)} y1={0} y2={floor} />}
-          {days.map((day, i) => i % (isNarrow ? 28 : 14) === 0 && Math.abs(x(i) - nowAt) > 50 && <text key={day} x={x(i)} y={height - 8}>{shortDay(day)}</text>)}
+          {days.map((day, i) => i % (isNarrow ? 28 : 14) === 0 && Math.abs(x(i) - nowAt) > 50 && <text key={day} x={x(i)} y={height - 8} textAnchor={x(i) > width - 60 ? "end" : "start"}>{shortDay(day)}</text>)}
         </svg>
 
         <b className={styles.marker} style={{ left: nowAt }}>Today</b>
