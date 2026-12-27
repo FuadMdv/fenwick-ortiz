@@ -11,6 +11,8 @@ import { STAGES, stageOf, type StageId } from "@/lib/stages";
 import { Folder } from "./Folder";
 import styles from "./households.module.css";
 
+const placeOf = (row: HouseholdSummary) => STAGES.findIndex(({ id }) => id === stageOf(row));
+
 /** Where does everyone stand? A bar of all returns that filters the folders. Each folder shows the papers that came and the gaps that are left. */
 export function HouseholdsScreen({ search }: { search: string }) {
   const { data, error } = useApi<HouseholdsView>("/api/staff/households");
@@ -19,7 +21,7 @@ export function HouseholdsScreen({ search }: { search: string }) {
 
   const words = search.trim().toLowerCase();
   const found = data.rows.filter((row) => `${row.name} ${row.members}`.toLowerCase().includes(words));
-  const rows = found.filter((row) => stage === null || stageOf(row) === stage);
+  const rows = found.filter((row) => stage === null || stageOf(row) === stage).sort((a, b) => placeOf(a) - placeOf(b));
   const stages = STAGES.map((s) => ({ ...s, size: found.filter((row) => stageOf(row) === s.id).length })).filter((s) => s.size > 0);
 
   return (

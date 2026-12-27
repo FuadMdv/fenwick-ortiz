@@ -14,10 +14,12 @@
 .stages:has([aria-pressed="true"]) [aria-pressed="false"] i { opacity: 0.3; }
 
 .folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px 18px; }
-.folder { --front: #eceef2; display: block; color: var(--ink); text-decoration: none; }
-.folder[data-stage="finished"] { --front: #dde1e8; }
+.folder { --front: #e6e9ee; display: block; color: var(--ink); text-decoration: none; }
+.folder[data-stage="finished"] { --front: #f4f5f7; }
+.folder[data-stage="finished"] .front { color: var(--ink-2, var(--ink)); }
 /* A complete set nobody has started yet is the one to act on. */
-.folder[data-stage="ready"] { --front: var(--orange); }
+.folder[data-stage="ready"] { --front: var(--ready); }
+.folder[data-stage="ready"] .front { color: #fff; }
 
 /* The sheets lean on each other behind the front of the folder. */
 .sheets { display: flex; height: 44px; padding: 7px 40px 0 20px; }

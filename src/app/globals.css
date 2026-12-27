@@ -19,10 +19,10 @@
   --past: #c3c9d4;           /* last year */
   --bad: #c0271d;
 
-  /* How far a return got. The same four everywhere, orange is the one that needs us. */
-  --finished: var(--ink);
+  /* How far a return got. The same four everywhere, the dark one is ready for us. */
+  --finished: #c6ccd7;
   --working: #8d95a4;
-  --ready: var(--orange);
+  --ready: #22252b;
   --waiting: #e4e7ed;
 
   --sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;

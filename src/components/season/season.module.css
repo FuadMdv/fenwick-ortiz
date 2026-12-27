@@ -38,7 +38,7 @@
 .people button:hover > b, .people [aria-pressed="true"] > b { color: var(--accent); }
 .returns { display: flex; gap: 2px; }
 .returns i { flex-basis: 0; min-width: 26px; padding-left: 9px; border-radius: 4px; background: var(--stage); color: var(--ink); font-size: 15px; font-style: normal; line-height: 28px; }
-.returns [data-stage="finished"] { color: #fff; }
+.returns [data-stage="ready"] { color: #fff; }
 
 @media (max-width: 860px) {
   .season { padding: 20px 16px 28px; }
