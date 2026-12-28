@@ -13,6 +13,16 @@ export function PageHead({ title, note, children }: { title: string; note?: Reac
   );
 }
 
+/** A bordered block of a screen. `side` stands across from its name. */
+export function Panel({ title, side, children }: { title?: ReactNode; side?: ReactNode; children: ReactNode }) {
+  return (
+    <section className={styles.panel}>
+      {title && <header><h2>{title}</h2>{side}</header>}
+      {children}
+    </section>
+  );
+}
+
 export function Empty({ title, children }: { title: string; children: ReactNode }) {
   return <div className="empty"><b>{title}</b>{children}</div>;
 }

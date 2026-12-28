@@ -1,8 +1,9 @@
 "use client";
 
-import { Users } from "lucide-react";
 import { useState } from "react";
-import { Loading, PageHead } from "@/components/ui";
+import { STAGE_PAPER } from "@/components/office/words";
+import { Tile, Tiles } from "@/components/Tiles";
+import { Loading, PageHead, Panel } from "@/components/ui";
 import { useApi } from "@/components/useApi";
 import type { SeasonView } from "@/lib/office";
 import type { Counts } from "@/lib/season";
@@ -39,34 +40,38 @@ export function SeasonScreen() {
   const [everyone, ...preparers] = data.groups;
   const group = data.groups.find((g) => g.id === groupId)!;
 
+  const now = sizes(group);
+  const people = (
+    <ul className={styles.people}>
+      {preparers.map((person) => {
+        const size = sizes(person);
+        return (
+          <li key={person.id}>
+            <button aria-pressed={person.id === groupId} onClick={() => setGroupId(person.id === groupId ? everyone.id : person.id)}>
+              <b>{person.name}</b>
+              <span>{person.households} returns</span>
+              <span className={styles.returns} role="img" aria-label={STAGES.map(({ id, name }) => `${name}: ${size[id]}`).join(", ")}>
+                {STAGES.filter(({ id }) => size[id] > 0).map(({ id, name }) => <i key={id} data-stage={id} title={`${name}: ${size[id]}`} style={{ flexGrow: size[id] }}>{size[id]}</i>)}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <div className={styles.season}>
       <PageHead title={headline(today(group), group.lastYear[group.thisYear.length - 1])} note={`${group === everyone ? "Compared" : `${group.name}, compared`} with the same Tuesday last year`}>
         {group !== everyone && <button className="btn" onClick={() => setGroupId(everyone.id)}>Show everyone</button>}
       </PageHead>
-      <SeasonFlow days={data.days} group={group} />
-      <section className={styles.people}>
-        <header>
-          <h2><Users /> Returns by preparer</h2>
-          <ul>{STAGES.map(({ id, name }) => <li key={id} data-stage={id}>{name}</li>)}</ul>
-        </header>
-        <ul>
-          {preparers.map((person) => {
-            const size = sizes(person);
-            return (
-              <li key={person.id}>
-                <button aria-pressed={person.id === groupId} onClick={() => setGroupId(person.id === groupId ? everyone.id : person.id)}>
-                  <b>{person.name}</b>
-                  <span className={styles.returns} role="img" aria-label={STAGES.map(({ id, name }) => `${name}: ${size[id]}`).join(", ")}>
-                    {STAGES.filter(({ id }) => size[id] > 0).map(({ id, name }) => <i key={id} data-stage={id} title={`${name}: ${size[id]}`} style={{ flexGrow: size[id] }}>{size[id]}</i>)}
-                  </span>
-                  <span>{person.households}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <Tiles label="Where the returns are">
+        {STAGES.map(({ id, name }) => <Tile key={id} label={name} value={now[id]} note={`of ${group.households}`} paper={STAGE_PAPER[id]} />)}
+      </Tiles>
+      <div className={styles.middle}>
+        <Panel title="Finished returns"><SeasonFlow days={data.days} group={group} height={372} /></Panel>
+        <Panel title="By preparer" side={<ul className={styles.legend}>{STAGES.map(({ id, name }) => <li key={id} data-stage={id}>{name}</li>)}</ul>}>{people}</Panel>
+      </div>
       {showsWeeks ? <PapersByWeek /> : <button className={`btn ${styles.more}`} onClick={() => setShowsWeeks(true)}>Show papers by week</button>}
     </div>
   );

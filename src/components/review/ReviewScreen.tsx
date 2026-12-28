@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { countInWords, REVIEW_REASON } from "@/components/office/words";
-import { Loading, PageHead } from "@/components/ui";
+import { Loading, PageHead, Panel } from "@/components/ui";
 import { useApi } from "@/components/useApi";
 import { shortDay } from "@/lib/clock";
 import type { ReviewView } from "@/lib/office";
@@ -37,16 +37,9 @@ export function ReviewScreen() {
         ))}
       </ul>
       <div className={styles.work} key={paper.id}>
-        <section>
-          <header>
-            <div>
-              <h2>{paper.fileName}</h2>
-              <p>Sent {shortDay(paper.uploadedOn)}</p>
-            </div>
-            {paper.fileUrl && <a className="btn" href={paper.fileUrl} target="_blank" rel="noreferrer"><ExternalLink /> Open the file</a>}
-          </header>
+        <Panel title={paper.fileName} side={paper.fileUrl ? <a className="btn" href={paper.fileUrl} target="_blank" rel="noreferrer"><ExternalLink /> Open the file</a> : <small>Sent {shortDay(paper.uploadedOn)}</small>}>
           <PaperSheet paper={paper} />
-        </section>
+        </Panel>
         <DecisionForm paper={paper} />
       </div>
     </div>

@@ -9,16 +9,17 @@
 .question[data-large] [role="group"] { gap: 12px; }
 .question[data-large] button { flex: 1; height: 68px; border-radius: 16px; font-size: 20px; }
 
-.questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 88px; padding: 64px 0 72px; }
-.questions > div { display: grid; gap: 56px; }
-.questions > div > section { display: grid; justify-items: start; }
-.questions > div > section > :is(.question, ul) { width: 100%; }
+.questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.questions > div:first-child { display: grid; align-content: space-between; gap: 56px; padding: 36px 40px; border: 1px solid var(--line); border-radius: 16px; }
+.questions > div:first-child > section { display: grid; justify-items: start; }
+.questions > div:first-child > section > :is(.question, ul) { width: 100%; }
 .questions h1 + a { margin-top: 28px; }
 .step { margin-bottom: 16px; font-size: 18px; color: var(--ink-3); }
-.questions > div h2 { margin-bottom: 8px; font-size: 18px; letter-spacing: -0.02em; }
-.questions > div li { padding: 14px 0; border-top: 1px solid var(--line); }
+.questions h2 { margin-bottom: 8px; font-size: 18px; letter-spacing: -0.02em; }
+.questions > div:first-child li { padding: 14px 0; border-top: 1px solid var(--line); }
 
 @media (max-width: 860px) {
   .question[data-large] > p:first-child, .questions h1 { font-size: 38px; }
-  .questions { grid-template-columns: minmax(0, 1fr); gap: 44px; padding: 36px 0 40px; }
+  .questions { grid-template-columns: minmax(0, 1fr); }
+  .questions > div:first-child { padding: 24px 20px; }
 }

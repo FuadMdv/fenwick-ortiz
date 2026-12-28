@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { count } from "@/components/office/words";
+import { count, STAGE_PAPER } from "@/components/office/words";
+import { Tile, Tiles } from "@/components/Tiles";
 import { Empty, Loading, PageHead } from "@/components/ui";
 import { useApi } from "@/components/useApi";
 import { DEADLINE, shortDay } from "@/lib/clock";
@@ -16,7 +17,7 @@ const FIRST = 12;
 
 const placeOf = (row: HouseholdSummary) => STAGES.findIndex(({ id }) => id === stageOf(row));
 
-/** Where does everyone stand? A bar of all returns that filters the folders. Each folder shows the papers that came and the gaps that are left. */
+/** Where does everyone stand? Four figures that filter the folders. Each folder shows the papers that came and the gaps that are left. */
 export function HouseholdsScreen({ search }: { search: string }) {
   const { data, error } = useApi<HouseholdsView>("/api/staff/households");
   const [stage, setStage] = useState<StageId | null>(null);
@@ -35,14 +36,11 @@ export function HouseholdsScreen({ search }: { search: string }) {
       </PageHead>
       {found.length === 0 ? <Empty title="No household found">Try a shorter name, or show everyone.</Empty> : (
         <>
-          {!words && <div className={styles.stages} role="group" aria-label="Where the returns stand">
-            {stages.map(({ id, name, size }) => (
-              <button key={id} data-stage={id} aria-pressed={stage === id} style={{ flexGrow: size }} onClick={() => setStage(stage === id ? null : id)}>
-                <b>{size}</b><span>{name}</span>
-                <i />
-              </button>
-            ))}
-          </div>}
+          {!words && (
+            <Tiles label="Where the returns stand">
+              {stages.map(({ id, name, size }) => <Tile key={id} label={name} value={size} paper={STAGE_PAPER[id]} isOpen={stage === id} onClick={() => setStage(stage === id ? null : id)} />)}
+            </Tiles>
+          )}
           <ul className={styles.folders}>
             {(showsAll || words ? rows : rows.slice(0, FIRST)).map((row) => <li key={row.id}><Folder row={row} status={status(row)} /></li>)}
           </ul>

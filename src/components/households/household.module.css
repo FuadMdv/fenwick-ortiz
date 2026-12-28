@@ -5,9 +5,8 @@
 
 .note { padding: 16px 20px; border-radius: 16px; background: var(--frame); }
 
-.talk { padding-top: 12px; }
-.talk h2 { margin-bottom: 6px; font-size: 18px; letter-spacing: -0.02em; }
 .talk li { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 32px; padding: 13px 0; }
+.talk li:last-child { padding-bottom: 2px; }
 .talk li + li { border-top: 1px solid var(--line); }
 .talk b { flex: none; font-weight: 450; color: var(--ink-3); }
 .talk b[data-open] { font-weight: 550; color: var(--accent); }

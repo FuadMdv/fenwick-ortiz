@@ -1,39 +1,19 @@
-.filing { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 16px 24px 32px; }
-.work { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; gap: 32px; }
-
-.work nav { display: grid; gap: 20px; }
-.work nav h2 { margin-bottom: 4px; font-size: 16px; font-weight: 450; color: var(--ink-3); }
-.work nav summary { list-style: none; cursor: pointer; }
-.work nav summary:hover h2 { color: var(--ink); }
-.work nav h2 span { margin-left: 4px; }
-.work nav [data-step="rejected"] h2 { color: var(--bad); }
-.work nav button { width: 100%; min-height: 40px; margin-inline: -12px; padding: 6px 12px; border: 0; border-radius: 10px; background: none; font-weight: 550; line-height: 1.3; text-align: left; }
-.work nav button:hover { background: var(--soft); }
-.work nav [aria-current="true"] { background: var(--ink) !important; color: #fff; }
-.work nav [data-step="accepted"] button:not([aria-current="true"]) { font-weight: 450; color: var(--ink-2); }
-
-.chosen { display: grid; gap: 16px; min-width: 0; }
-.chosen > header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 58px; }
-.chosen h2 { font-size: 24px; line-height: 1.25; font-weight: 550; letter-spacing: -0.03em; }
-.chosen h2 a { text-decoration-color: var(--line-strong); text-underline-offset: 5px; }
-.chosen > header p { margin-top: 3px; color: var(--ink-2); }
+/* The chosen return: its state and the one step, then the sheet. */
+.chosen { display: grid; gap: 14px; }
+.chosen > header { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 78px; padding: 12px 20px; border: 1px solid var(--line); border-radius: 16px; }
+.chosen h2 { font-size: 22px; line-height: 1.25; font-weight: 550; letter-spacing: -0.03em; }
+.chosen h2 a { text-decoration: none; }
+.chosen h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.chosen > header p { margin-top: 2px; color: var(--ink-2); }
 .chosen > header [data-problem] { color: var(--bad); }
 .actions { display: flex; gap: 8px; }
 .chosen form { display: flex; gap: 8px; }
 .chosen form input { height: 44px; }
-.back { display: none; }
 
-@media (max-width: 1100px) { .work { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; } }
-/* On a phone it is either the list or one return. */
 @media (max-width: 860px) {
-  .filing { padding: 20px 16px 28px; }
-  .work { grid-template-columns: minmax(0, 1fr); }
-  .work nav button { min-height: 46px; margin: 0; padding: 0; border-top: 1px solid var(--line); border-radius: 0; }
-  .work nav [aria-current="true"] { background: none !important; color: inherit; }
-  .filing[data-picked="false"] .chosen, .filing[data-picked="true"] nav, .filing[data-picked="true"] > :first-child { display: none; }
-  .chosen > header { flex-direction: column; align-items: stretch; gap: 14px; }
+  .chosen { gap: 10px; }
+  .chosen > header { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; }
   .actions > button { flex: 1; }
   .chosen form { flex-wrap: wrap; }
   .chosen form button { flex: 1; }
-  .back { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); }
 }

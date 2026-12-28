@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowLeft, Check, Send, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, FileText, Send, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { count, countInWords } from "@/components/office/words";
-import { Loading, PageHead } from "@/components/ui";
+import desk from "@/components/desk.module.css";
+import { count, countInWords, FILING_STEP } from "@/components/office/words";
+import { Tile, Tiles, type PaperKind } from "@/components/Tiles";
+import { Loading, PageHead, Panel } from "@/components/ui";
 import { useAction, useApi } from "@/components/useApi";
 import { shortDay } from "@/lib/clock";
 import type { FilingStep } from "@/lib/filing";
@@ -12,41 +14,53 @@ import type { FilingRow, FilingView } from "@/lib/filing-office";
 import styles from "./filing.module.css";
 import { ReturnSheet } from "./ReturnSheet";
 
-/** What waits for us stands first. */
-const GROUPS: { step: FilingStep; name: string }[] = [
-  { step: "rejected", name: "Rejected by the IRS" },
-  { step: "check", name: "Partner check" },
-  { step: "file", name: "Ready to file" },
-  { step: "sign", name: "With the client" },
-  { step: "sent", name: "Sent to the IRS" },
-  { step: "accepted", name: "Accepted" },
+type Pile = "us" | "client" | "irs" | "accepted";
+
+/** Who has to move next. What waits for us stands first. */
+const PILES: { id: Pile; name: string; steps: FilingStep[]; paper: PaperKind }[] = [
+  { id: "us", name: "Our turn", steps: ["rejected", "check", "file"], paper: "marked" },
+  { id: "client", name: "With the client", steps: ["sign"], paper: "missing" },
+  { id: "irs", name: "Sent to the IRS", steps: ["sent"], paper: "signed" },
+  { id: "accepted", name: "Accepted", steps: ["accepted"], paper: "ready" },
 ];
 
 /** Which finished returns are not filed yet, and what does each one wait for? The chosen return lies on the desk. */
 export function FilingScreen() {
   const { data, error } = useApi<FilingView>("/api/staff/filing");
+  const [pileId, setPileId] = useState<Pile>("us");
   const [chosenId, setChosenId] = useState<string | null>(null);
   if (!data) return <Loading error={error} />;
 
   const { rows, canCheck } = data;
-  const groups = GROUPS.map((group) => ({ ...group, rows: rows.filter((row) => row.step === group.step) })).filter((group) => group.rows.length);
+  const rowsOf = ({ steps }: { steps: FilingStep[] }) => rows.filter((row) => steps.includes(row.step)).sort((a, b) => steps.indexOf(a.step) - steps.indexOf(b.step));
+  const pile = PILES.find(({ id }) => id === pileId)!;
+  const shown = rowsOf(pile);
+  // A return that just moved on stays on the desk, although it left its pile.
   const picked = rows.find((row) => row.id === chosenId);
-  const chosen = picked ?? groups[0]?.rows[0];
+  const chosen = picked ?? shown[0];
   const accepted = rows.filter((row) => row.step === "accepted").length;
 
   return (
-    <div className={styles.filing} data-picked={Boolean(picked)}>
+    <div className={desk.screen} data-picked={Boolean(picked)}>
       <PageHead title={`${countInWords(rows.length - accepted, "return")} on the way to the IRS`} note={`${count(accepted, "return")} accepted this season`} />
-      <div className={styles.work}>
+      <Tiles label="Who has to move next">
+        {PILES.map((item) => <Tile key={item.id} label={item.name} value={rowsOf(item).length} paper={item.paper} isOpen={item.id === pileId} onClick={() => { setPileId(item.id); setChosenId(null); }} />)}
+      </Tiles>
+      <div className={desk.work}>
         <nav aria-label="Finished returns">
-          {groups.map(({ step, name, rows: ofStep }) => {
-            const heading = <h2>{name} <span>{ofStep.length}</span></h2>;
-            const list = <ul>{ofStep.map((row) => <li key={row.id}><button aria-current={row === chosen} onClick={() => setChosenId(row.id)}>{row.members}</button></li>)}</ul>;
-            // An accepted return is done, so those stay folded.
-            return step === "accepted"
-              ? <details key={step} data-step={step} open={ofStep.includes(chosen)}><summary>{heading}</summary>{list}</details>
-              : <section key={step} data-step={step}>{heading}{list}</section>;
-          })}
+          <Panel title={pile.name} side={<small>{count(shown.length, "return")}</small>}>
+            <ul className={desk.list}>
+              {shown.map((row) => (
+                <li key={row.id}>
+                  <button aria-current={row === chosen} data-act={row.step === "rejected" || undefined} onClick={() => setChosenId(row.id)}>
+                    <i><FileText /></i>
+                    <span><b>{row.members}</b><small>{FILING_STEP[row.step]}</small></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {shown.length === 0 && <p className="empty">Nothing waits here.</p>}
+          </Panel>
         </nav>
         {chosen && <ChosenReturn key={chosen.id} row={chosen} canCheck={canCheck} onStay={() => setChosenId(chosen.id)} onBack={() => setChosenId(null)} />}
       </div>
@@ -76,8 +90,8 @@ function ChosenReturn({ row, canCheck, onStay, onBack }: ChosenProps) {
   };
 
   return (
-    <section className={styles.chosen}>
-      <button className={styles.back} onClick={onBack}><ArrowLeft /> All returns</button>
+    <section className={`${desk.chosen} ${styles.chosen}`}>
+      <button className={desk.back} onClick={onBack}><ArrowLeft /> All returns</button>
       <header>
         <div>
           <h2><Link href={`/households/${row.id}`}>{row.members}</Link></h2>

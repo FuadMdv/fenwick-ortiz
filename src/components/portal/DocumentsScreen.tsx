@@ -57,9 +57,9 @@ export function DocumentsScreen() {
         )}
       </section>
       {lines.length > 0 && (
-        <ClientFolder portal={data} onDropFile={canSend && acceptsFiles && !upload.busy ? (file) => void upload.send("file", file) : undefined}>
+        <div className="desk"><ClientFolder portal={data} onDropFile={canSend && acceptsFiles && !upload.busy ? (file) => void upload.send("file", file) : undefined}>
           {canSend && <Upload samples={data.samples} usesSavedAnswers={data.usesSavedAnswers} acceptsFiles={acceptsFiles} upload={upload} />}
-        </ClientFolder>
+        </ClientFolder></div>
       )}
     </div>
   );

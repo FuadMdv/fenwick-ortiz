@@ -1,3 +1,5 @@
+import type { PaperKind } from "@/components/Tiles";
+import type { StageId } from "@/lib/stages";
 import type { FilingStep } from "@/lib/filing";
 import type { ItemState } from "@/lib/readiness";
 import type { Confidence, ReturnReason, ReviewReason } from "@/lib/types";
@@ -38,3 +40,6 @@ export const initials = (name: string) => name.split(" ").map((word) => word[0])
 
 /** "1 return", "9 returns". */
 export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** The small paper that stands for a stage. */
+export const STAGE_PAPER: Record<StageId, PaperKind> = { ready: "ready", working: "marked", waiting: "missing", finished: "signed" };

@@ -40,7 +40,7 @@ export function QuestionsScreen() {
           </section>
         )}
       </div>
-      <ClientFolder portal={data}>{data.lines.length === 0 && "The papers you need will stand here. We work them out from your answers."}</ClientFolder>
+      <div className="desk"><ClientFolder portal={data}>{data.lines.length === 0 && "The papers you need will stand here. We work them out from your answers."}</ClientFolder></div>
     </div>
   );
 }

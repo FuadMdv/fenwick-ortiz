@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { count, countInWords, FILING_STEP } from "@/components/office/words";
-import { Loading, PageHead } from "@/components/ui";
+import { Loading, PageHead, Panel } from "@/components/ui";
 import { useAction, useApi } from "@/components/useApi";
 import { shortDay } from "@/lib/clock";
 import type { HouseholdView } from "@/lib/office";
@@ -73,9 +73,8 @@ export function HouseholdScreen({ id }: { id: string }) {
       </div>
 
       {hasTalk && (
-        <section className={styles.talk}>
-          <h2>With the client</h2>
-          <ul>
+        <Panel title="With the client">
+          <ul className={styles.talk}>
             {questions.map((q) => <li key={q.id}><span>{q.text}</span><b data-open={q.answer === null || undefined}>{q.answer === null ? "No answer yet" : q.answer === "yes" ? "Yes" : "No"}</b></li>)}
             {otherDocuments.map((d) => (
               <li key={d.id}>
@@ -85,7 +84,7 @@ export function HouseholdScreen({ id }: { id: string }) {
             ))}
             {reminders.map((r) => <li key={r.id}><span title={r.text}>Reminder from {r.sentBy}</span><b>{shortDay(r.sentOn)}</b></li>)}
           </ul>
-        </section>
+        </Panel>
       )}
     </div>
   );

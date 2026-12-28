@@ -1,7 +1,7 @@
 /* Drawn for a phone first, then given room on a desk: where the client stands, and their folder. */
-.documents { display: grid; gap: 32px; padding: 32px 0 48px; }
+.documents { display: grid; gap: 14px; }
 
-.lead { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.lead { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 24px 20px; border: 1px solid var(--line); border-radius: 16px; }
 .lead h1 { font-size: 40px; line-height: 1.04; font-weight: 550; letter-spacing: -0.045em; text-wrap: balance; }
 .lead > p { font-size: 18px; color: var(--ink-2); }
 .sign { justify-self: start; height: 56px; margin-top: 12px; padding-inline: 26px; border-radius: 14px; font-size: 18px; }
@@ -17,9 +17,9 @@
 .also time { color: var(--ink-3); }
 
 @media (min-width: 861px) {
-  .documents { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 88px; padding: 64px 0 72px; }
-  .lead { gap: 16px; }
-  .lead h1 { font-size: 60px; }
-  .lead > p { font-size: 20px; }
-  .also { margin-top: 28px; }
+  .documents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lead { gap: 16px; padding: 36px 40px; }
+  .lead h1 { font-size: 56px; }
+  .lead > p { max-width: 26em; font-size: 20px; }
+  .also { align-self: end; margin-top: 28px; }
 }

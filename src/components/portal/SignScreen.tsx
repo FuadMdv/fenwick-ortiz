@@ -27,10 +27,13 @@ export function SignScreen() {
   const [typing, setTyping] = useState({ signer: "", text: "" });
   if (!data) return <Loading error={error} />;
   if (!data.signing) return (
-    <div className={styles.waiting}>
-      <h1>Nothing to sign yet</h1>
-      <p className={styles.next}>We will ask you as soon as {data.preparer} has finished your return and a partner has checked it.</p>
-      <Link className="btn btn-main" href="/portal"><FileText /> See your documents</Link>
+    <div className={styles.sign}>
+      <section>
+        <h1>Nothing to sign yet</h1>
+        <p className={styles.next}>We will ask you as soon as {data.preparer} has finished your return and a partner has checked it.</p>
+        <Link className="btn btn-main" href="/portal"><FileText /> See your documents</Link>
+      </section>
+      <div className="desk"><div className={styles.blank}><b>Tax return 2026</b><p>It will lie here when it is ready.</p></div></div>
     </div>
   );
 

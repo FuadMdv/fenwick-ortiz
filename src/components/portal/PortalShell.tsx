@@ -3,6 +3,7 @@
 import { Files } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Tile, Tiles } from "@/components/Tiles";
 import { useAction, useApi } from "@/components/useApi";
 import type { PortalView } from "@/lib/portal";
 import styles from "./shell.module.css";
@@ -20,19 +21,14 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { data } = useApi<PortalView>("/api/portal");
   const { run, busy } = useAction();
-  const open = data?.questions.filter((q) => q.answer === null).length;
 
   return (
     <div className={styles.portal}>
       <header className={styles.bar}>
         <b><i><Files /></i>Fenwick &amp; Ortiz</b>
-        <nav>
-          <Link href="/portal" aria-current={path === "/portal" ? "page" : undefined}>Documents</Link>
-          <Link href="/portal/questions" aria-current={path === "/portal/questions" ? "page" : undefined}>Questions{open ? ` ${open}` : ""}</Link>
-          {data?.signing && <Link href="/portal/sign" aria-current={path === "/portal/sign" ? "page" : undefined}>Sign and pay</Link>}
-        </nav>
         <span>{data?.household.members}</span>
       </header>
+      {data && <PortalTiles portal={data} path={path} />}
       <main>{children}</main>
       <footer>
         <label>
@@ -44,5 +40,22 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         <Link href="/">Go to the office side</Link>
       </footer>
     </div>
+  );
+}
+
+/** The three things a client does here, and how far each one is. */
+function PortalTiles({ portal: { lines, questions, signing }, path }: { portal: PortalView; path: string }) {
+  const needed = lines.filter((line) => line.state !== "not-this-year");
+  const missing = needed.filter((line) => line.state === "missing").length;
+  const unanswered = questions.filter((question) => question.answer === null).length;
+  const unsigned = signing?.signers.filter((signer) => !signer.signedOn).length;
+  return (
+    <nav aria-label="Your return">
+      <Tiles>
+        <Tile href="/portal" isOpen={path === "/portal"} label="Documents" value={needed.length - missing} note={`of ${needed.length}`} paper={missing ? "missing" : "ready"} />
+        <Tile href="/portal/questions" isOpen={path === "/portal/questions"} label="Questions" value={unanswered} note="open" paper="marked" />
+        <Tile href="/portal/sign" isOpen={path === "/portal/sign"} label="Sign and pay" value={unsigned ?? "Later"} note={unsigned === undefined ? undefined : "to sign"} paper="signed" />
+      </Tiles>
+    </nav>
   );
 }

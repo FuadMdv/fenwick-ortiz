@@ -1,10 +1,12 @@
-.sign { display: grid; align-items: start; gap: 40px; padding: 32px 0 48px; }
-.sign > section { display: grid; gap: 14px; min-width: 0; }
+.sign { display: grid; gap: 14px; }
+.sign > section { display: grid; align-content: start; gap: 14px; min-width: 0; padding: 24px 20px; border: 1px solid var(--line); border-radius: 16px; }
 .sign h1 { font-size: 40px; line-height: 1.04; font-weight: 550; letter-spacing: -0.045em; text-wrap: balance; }
 .sign h2 { margin-top: 30px; font-size: 22px; font-weight: 550; letter-spacing: -0.028em; }
-.waiting { display: grid; justify-items: start; gap: 18px; width: min(100%, 640px); margin-inline: auto; padding: 72px 0; }
-.waiting h1 { font-size: clamp(40px, 5vw, 52px); line-height: 1.04; font-weight: 550; letter-spacing: -0.045em; text-wrap: balance; }
-.waiting .next { margin-bottom: 10px; font-size: 18px; color: var(--ink-2); }
+.sign > section > a { justify-self: start; margin-top: 10px; }
+/* The place of a return that is not finished. */
+.blank { display: grid; place-content: center; gap: 2px; max-width: 520px; min-height: 480px; margin-inline: auto; padding: 24px; border: 2px dashed var(--past); border-radius: 6px; text-align: center; }
+.blank b { font-size: 22px; letter-spacing: -0.03em; }
+.blank p { color: var(--ink-3); }
 .sign > section > p { color: var(--ink-3); }
 .sign > section > .next { font-size: 18px; color: var(--ink-2); }
 
@@ -15,6 +17,7 @@
 .sign label input { height: 52px; margin-top: 6px; font-size: 18px; }
 
 @media (min-width: 861px) {
-  .sign { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding: 48px 0 72px; }
-  .sign h1 { font-size: 52px; }
+  .sign { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .sign > section { padding: 36px 40px; }
+  .sign h1 { font-size: 46px; }
 }
