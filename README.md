@@ -1,5 +1,7 @@
 # Fenwick & Ortiz: tax documents
 
+[![Checks](https://github.com/FuadMdv/fenwick-ortiz/actions/workflows/checks.yml/badge.svg)](https://github.com/FuadMdv/fenwick-ortiz/actions/workflows/checks.yml)
+
 Every spring an accounting office chases clients for missing W-2s and 1099s, and nobody knows which returns can start.
 Here each household gets a checklist built from last year's return. Uploads are sorted and ticked off. Staff see which
 returns have everything and what the others still wait for. A finished return is checked by a partner, signed by the client, filed and paid.
