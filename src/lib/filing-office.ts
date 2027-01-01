@@ -1,5 +1,5 @@
 import { householdFor, requirePartner, visibleHouseholds } from "./access";
-import { TODAY } from "./clock";
+import { today } from "./clock";
 import { data, ofHousehold } from "./data/store";
 import { AppError } from "./errors";
 import { daysLate, filingStep, invoiceDue, invoiceLines, invoiceTotal, unsigned } from "./filing";
@@ -39,7 +39,9 @@ export type FilingView = ReturnType<typeof filingView>;
 export const countForUs = (viewer: Staff) =>
   filingView(viewer).rows.filter(({ step }) => step === "file" || step === "rejected" || (step === "check" && viewer.role === "partner")).length;
 
-export type FilingAction = { action: "approve" } | { action: "send-back"; note: string } | { action: "file" };
+export type FilingAction = { action: "approve" } | { action: "send-back"; note: string } | { action: "file" }
+  /** What the IRS said. `reason` is null when it accepted the return. */
+  | { action: "answer"; reason: string | null };
 
 export function moveFiling(viewer: Staff, id: string, change: FilingAction) {
   const household = householdFor(viewer, id);
@@ -50,7 +52,13 @@ export function moveFiling(viewer: Staff, id: string, change: FilingAction) {
   if (change.action === "file") {
     if (step === "check" || step === "sign") throw new AppError(409, "A return is filed only after everyone has signed it.");
     if (step !== "file" && step !== "rejected") throw new AppError(409, "This return is already with the IRS.");
-    Object.assign(filing, { filedOn: TODAY, answer: null });
+    Object.assign(filing, { filedOn: today(), answer: null });
+    return;
+  }
+
+  if (change.action === "answer") {
+    if (step !== "sent") throw new AppError(409, "There is no return with the IRS to answer for.");
+    filing.answer = { on: today(), accepted: change.reason === null, reason: change.reason };
     return;
   }
 
@@ -58,15 +66,15 @@ export function moveFiling(viewer: Staff, id: string, change: FilingAction) {
   if (step !== "check") throw new AppError(409, "This return is already checked.");
   if (change.action === "send-back") {
     household.finishedOn = null;
-    household.sentBack = { note: change.note, by: viewer.id, on: TODAY };
+    household.sentBack = { note: change.note, by: viewer.id, on: today() };
     delete data().filings[id];
     return;
   }
   const { items, documents } = ofHousehold(id);
   Object.assign(filing, {
     checkedBy: viewer.id,
-    checkedOn: TODAY,
-    invoice: { number: nextNumber(), sentOn: TODAY, paidOn: null, lines: invoiceLines(household, items, documents) },
+    checkedOn: today(),
+    invoice: { number: nextNumber(), sentOn: today(), paidOn: null, lines: invoiceLines(household, items, documents) },
   });
 }
 
@@ -80,7 +88,7 @@ export function invoicesView(viewer: Staff) {
   const rows = data().households.flatMap((household) => {
     const invoice = data().filings[household.id]?.invoice;
     if (!invoice) return [];
-    return [{ id: household.id, members: household.members, ...invoice, total: invoiceTotal(invoice), dueOn: invoiceDue(invoice), daysLate: daysLate(invoice, TODAY) }];
+    return [{ id: household.id, members: household.members, ...invoice, total: invoiceTotal(invoice), dueOn: invoiceDue(invoice), daysLate: daysLate(invoice, today()) }];
   });
   const sum = (list: typeof rows) => list.reduce((total, row) => total + row.total, 0);
   const open = rows.filter((row) => !row.paidOn);
@@ -97,5 +105,5 @@ export function setPaid(viewer: Staff, id: string, paid: boolean) {
   const invoice = data().filings[id]?.invoice;
   if (!invoice) throw new AppError(404, "This invoice was not found.");
   if (Boolean(invoice.paidOn) === paid) throw new AppError(409, paid ? "This invoice is already paid." : "This invoice is not paid yet.");
-  invoice.paidOn = paid ? TODAY : null;
+  invoice.paidOn = paid ? today() : null;
 }

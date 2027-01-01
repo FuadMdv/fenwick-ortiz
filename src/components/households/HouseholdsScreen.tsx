@@ -6,7 +6,7 @@ import { count, STAGE_PAPER } from "@/components/office/words";
 import { Tile, Tiles } from "@/components/Tiles";
 import { Empty, Loading, PageHead } from "@/components/ui";
 import { useApi } from "@/components/useApi";
-import { DEADLINE, shortDay } from "@/lib/clock";
+import { deadline, shortDay } from "@/lib/clock";
 import type { HouseholdsView, HouseholdSummary } from "@/lib/office";
 import { STAGES, stageOf, type StageId } from "@/lib/stages";
 import { Folder } from "./Folder";
@@ -55,5 +55,5 @@ function status(row: HouseholdSummary) {
   if (row.finishedOn) return `Finished ${shortDay(row.finishedOn)}`;
   if (row.startedOn) return `Started ${shortDay(row.startedOn)}`;
   const state = row.group === "ready" ? "Ready to start" : row.waitingFor === "Our check" ? "Needs our check" : `Needs ${row.waitingFor.toLowerCase()}`;
-  return row.deadline === DEADLINE ? state : `${state}, due ${shortDay(row.deadline)}`;
+  return row.deadline === deadline() ? state : `${state}, due ${shortDay(row.deadline)}`;
 }

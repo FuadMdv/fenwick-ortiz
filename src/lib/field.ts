@@ -1,5 +1,5 @@
-import { addDays, DEADLINE } from "./clock";
-import { SAME_WEEKDAY_LAST_YEAR } from "./season";
+import { addDays, deadline } from "./clock";
+import { SAME_WEEKDAY_LAST_YEAR, seasonStart } from "./season";
 import type { PastSeason } from "./types";
 
 /** A paper that came in, one we still wait for, or one from last year. */
@@ -16,8 +16,6 @@ export type FieldPaper = {
 };
 export type FieldDay = { day: string; papers: FieldPaper[] };
 
-/** The week before the season, because some papers come in January. */
-const FIRST_DAY = "2027-01-25"; // a Monday
 const FROM_THE_GROUND = ["completes", "other", "last-year", "missing"];
 /** The order papers are counted in, from the ground up. */
 export const stacked = (papers: FieldPaper[]) => papers.toSorted((a, b) => FROM_THE_GROUND.indexOf(a.state) - FROM_THE_GROUND.indexOf(b.state));
@@ -32,7 +30,9 @@ export function lastYearAhead(householdId: string, past: PastSeason, today: stri
 /** Every day from late January to the filing deadline. Papers due later, on extended returns, stay outside. */
 export function seasonField(papers: FieldPaper[]): FieldDay[] {
   const days: FieldDay[] = [];
-  for (let day = FIRST_DAY; day <= DEADLINE; day = addDays(day, 1)) {
+  const end = deadline();
+  // The week before the season, because some papers come in January.
+  for (let day = addDays(seasonStart(), -7); day <= end; day = addDays(day, 1)) {
     days.push({ day, papers: stacked(papers.filter((paper) => paper.on === day)) });
   }
   return days;

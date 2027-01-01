@@ -1,4 +1,4 @@
-import { shortDay } from "@/lib/clock";
+import { shortDay, taxYear } from "@/lib/clock";
 import type { ReturnSheetView } from "@/lib/return-sheet";
 import styles from "./sheet.module.css";
 
@@ -12,7 +12,7 @@ export function ReturnSheet({ sheet, typing }: { sheet: ReturnSheetView; typing?
       <article className={styles.sheet} aria-label={`Tax return of ${members}`}>
         <header>
           <h3>Tax return</h3>
-          <b>2026</b>
+          <b>{taxYear()}</b>
           <p>{members}</p>
         </header>
         <ul>

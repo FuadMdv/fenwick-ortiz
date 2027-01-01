@@ -7,6 +7,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve") }),
   z.object({ action: z.literal("send-back"), note: z.string().trim().min(3).max(300) }),
   z.object({ action: z.literal("file") }),
+  z.object({ action: z.literal("answer"), reason: z.string().trim().min(3).max(300).nullable() }),
 ]);
 
 export const PATCH = (request: Request, { params }: { params: Promise<{ id: string }> }) =>

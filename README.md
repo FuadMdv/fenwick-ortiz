@@ -6,7 +6,7 @@ Every spring an accounting office chases clients for missing W-2s and 1099s, and
 Here each household gets a checklist built from last year's return. Uploads are sorted and ticked off. Staff see which
 returns have everything and what the others still wait for. A finished return is checked by a partner, signed by the client, filed and paid.
 
-The firm, the people and the papers are made up. "Today" is always Tuesday, March 9, 2027.
+The firm, the people and the papers are made up. In the demo "today" is always Tuesday, March 9, 2027.
 
 ![How many returns can start, wait or need a signature, the finished returns against last year, and the folders](docs/home.png)
 
@@ -52,7 +52,8 @@ from a fixed list, a tax year, a payer and how sure it is. Code does the rest.
 - If the AI fails or gives no usable answer, the upload is kept and a person looks at it.
 
 `npm run eval` runs eight papers through the whole path with recorded answers. That checks our code, not the model. The
-same cases run against the real model with `npm run eval -- --live` and a key; this has not been done yet.
+same cases run against the real model with `npm run eval -- --live` and a key, which writes
+accuracy, time and cost to `evals/RESULTS.md`. This has not been done yet.
 
 ## Security
 
@@ -62,6 +63,33 @@ same cases run against the real model with `npm run eval -- --live` and a key; t
   itself is kept as sent, so a number printed on it is still in the picture.
 - Files open only through signed links that stop working after five minutes.
 
+## For an office: its own tables and accounts
+
+The demo needs no sign-in, and a visitor can look at it as the office or as a client. With `COMPANY_DATABASE_URL` set, the
+switch between people is gone: everybody signs in with an email and a password, "today" is the real day, and everything is
+kept in the tables of `supabase/migrations`. Any Postgres works; on a plain one the setup adds the few parts of Supabase the
+tables expect.
+
+```
+export COMPANY_DATABASE_URL=postgres://...
+npm run db:setup -- --example     # tables, example people and their records, moved to this week
+npm run account -- marisol@fenwick.example "Marisol Ortiz"
+npm run build && npm start
+```
+
+Leave out `-- --example` for an empty office, and add a role after the name to create the first person.
+
+- Passwords are saved as scrypt hashes, session tokens as SHA-256 hashes. A session lasts 12 hours, and a new password ends all of them.
+- After five wrong passwords the account waits 15 minutes. Whoever knows an email can cause that wait on purpose.
+- There is no screen for accounts and no "forgot password": both go through `npm run account`.
+- One change is saved at a time, and a page reads all the tables. That fits one office, not a chain of them.
+- `tests/company.test.ts` runs in memory with PGlite, and in GitHub Actions on a Postgres 17 server with an ordinary user.
+- No real company has worked on it yet.
+- The office and its clients both have accounts: `npm run account -- nora@home.example "Nora Harper" client Harper`. A client lands in the portal, and every route of the office refuses them.
+- Households come from a file: `npm run households -- clients.json` with a list of `{ name, members, state, preparer, extensionFiled, lastYear }`. There is no screen for it.
+- Set `FILE_LINK_SECRET` to the same long text when the app runs on several servers.
+- A household has one tax season. Nothing carries it over to the next year yet.
+
 ## The public demo
 
 On a host with several servers the demo needs one Postgres database, or each server would show its own data.
@@ -70,7 +98,7 @@ On a host with several servers the demo needs one Postgres database, or each ser
 2. Set `DATABASE_URL` on the host, and `ANTHROPIC_API_KEY` for live answers.
 
 The whole state is one row (`src/lib/shared-state.ts`), and it starts over every day at 8:00 UTC and with every release. One change is
-saved at a time. That is enough for a demo. A real customer gets the tables from the other migration files.
+saved at a time. That is enough for a demo. A real customer gets the tables described above.
 
 All visitors together get `AI_CALLS_PER_DAY` calls to Claude, 40 by default (`src/lib/claude-limit.ts`). After that the app works as it
 does without a key.
@@ -79,13 +107,10 @@ The public demo takes the sample papers only, so nobody can leave a real tax doc
 
 ## Limits
 
-- **Sign-in is a switch between made-up people, without passwords.** Do not put real papers in until real sign-in
-  replaces `src/lib/session.ts`.
 - Text is read only from `.txt` files and the sample papers. Photos and PDFs go straight to a person until a text reader
   is added in `src/lib/intake.ts`.
 - Reminders appear in the client's portal. No email or text message is sent.
-- The office's own tables in `supabase/migrations` are tested but not connected. The change belongs in `src/lib/data/store.ts`.
-- "File with the IRS" only marks the return as sent. Nothing is filed, and the answers of the IRS are example data.
+- "File with the IRS" only marks the return as sent. Nothing is filed, and somebody at the office enters the answer of the IRS by hand.
 - A typed name is not yet a legal signature: it needs an identity check first. The engagement letter is not signed here.
+- The prices of the office are constants in `src/lib/filing.ts`.
 - Invoices are marked as paid by hand. No payment is taken.
-- Signatures and invoices have no tables in `supabase/migrations` yet.

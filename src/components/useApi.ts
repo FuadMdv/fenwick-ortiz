@@ -9,6 +9,8 @@ type Answer<T> = { url: string; data?: T; error?: string };
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
   const body = await response.json().catch(() => ({}));
+  // Only an office has a sign-in. A session ends after some hours.
+  if (response.status === 401) window.location.replace("/sign-in");
   if (!response.ok) throw new Error(body.error ?? "Something went wrong. Please try again.");
   return body as T;
 }

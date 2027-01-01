@@ -7,7 +7,7 @@ import { count, countInWords } from "@/components/office/words";
 import { SeasonFlow } from "@/components/season/SeasonFlow";
 import { Loading } from "@/components/ui";
 import { useApi } from "@/components/useApi";
-import { daysBetween, DEADLINE, longDay } from "@/lib/clock";
+import { longDay } from "@/lib/clock";
 import type { MenuView, QueueView, SeasonView } from "@/lib/office";
 import { NewPapers } from "./NewPapers";
 import { ReturnFolders } from "./ReturnFolders";
@@ -34,7 +34,7 @@ export function HomeScreen() {
       <header className={styles.head}>
         <div>
           <h1>{headline(sizes.ready)}</h1>
-          <p>{longDay(data.today)}. {count(daysBetween(data.today, DEADLINE), "day")} left until April 15.</p>
+          <p>{longDay(data.today)}. {data.daysLeft < 0 ? "April 15 has passed." : `${count(data.daysLeft, "day")} left until April 15.`}</p>
         </div>
         <button disabled={toRemind.length === 0} onClick={() => setIsReminding(true)}>
           <BellRing /> {toRemind.length === 0 ? "No reminders due" : `Remind ${count(toRemind.length, "client")}`}

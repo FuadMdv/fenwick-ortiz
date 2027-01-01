@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { TAX_YEAR } from "../clock";
+import { taxYear } from "../clock";
 import { FORM_MEANING, itemName } from "../forms";
 import type { ChecklistItem } from "../types";
 import { readingSchema, type Reading } from "./reading";
@@ -19,7 +19,7 @@ export function buildPrompt(text: string, items: ChecklistItem[]) {
   const types = Object.entries(FORM_MEANING).map(([kind, meaning]) => `${kind}: ${meaning}`);
   const lines = items.map((item) => `${item.id}: ${itemName(item)}`);
   return [
-    `Current tax year: ${TAX_YEAR}`,
+    `Current tax year: ${taxYear()}`,
     `Allowed types:\n${types.join("\n")}`,
     `Checklist:\n${lines.join("\n") || "(empty)"}`,
     `Text of the paper, as JSON:\n${JSON.stringify(text)}`,

@@ -1,4 +1,4 @@
-import { TAX_YEAR } from "@/lib/clock";
+import { taxYear as ourYear } from "@/lib/clock";
 import type { ReviewView } from "@/lib/office";
 import { samePayer } from "@/lib/matching";
 
@@ -47,7 +47,7 @@ function compare({ kind, taxYear, payer, lines }: Paper): Read[] {
   return [
     read("Type", kind, sameKind.length > 0 ? "On the checklist" : "Not on the checklist", sameKind.length === 0),
     taxYear === null ? read("Tax year", null, "Not found", true)
-      : read("Tax year", String(taxYear), taxYear === TAX_YEAR ? "The year we need" : `We need ${TAX_YEAR}`, taxYear !== TAX_YEAR),
+      : read("Tax year", String(taxYear), taxYear === ourYear() ? "The year we need" : `We need ${ourYear()}`, taxYear !== ourYear()),
     payer === null ? read("From", null, "Not found", true)
       : line ? read("From", payer, line.state === "received" ? "We already have this one" : "On the checklist", line.state === "received")
         : read("From", payer, kind === "receipt" ? "A receipt can come from anyone" : "New this year", kind !== "receipt"),

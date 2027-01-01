@@ -3,6 +3,7 @@
 import { Files } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SignOut } from "@/components/sign-in/SignOut";
 import { Tile, Tiles } from "@/components/Tiles";
 import { useAction, useApi } from "@/components/useApi";
 import type { PortalView } from "@/lib/portal";
@@ -20,7 +21,6 @@ const EXAMPLES = [
 export function PortalShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { data } = useApi<PortalView>("/api/portal");
-  const { run, busy } = useAction();
 
   return (
     <div className={styles.portal}>
@@ -31,15 +31,24 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       {data && <PortalTiles portal={data} path={path} />}
       <main>{children}</main>
       <footer>
+        {data?.isDemo === false ? <SignOut name={data.household.members} /> : <DemoSwitch householdId={data?.household.id ?? "harper"} />}
+      </footer>
+    </div>
+  );
+}
+
+function DemoSwitch({ householdId }: { householdId: string }) {
+  const { run, busy } = useAction();
+  return (
+    <>
         <label>
           <span>Look at the portal as</span>
-          <select className="input" value={data?.household.id ?? "harper"} disabled={busy} onChange={(e) => run("/api/session", "POST", { side: "client", id: e.target.value })}>
+          <select className="input" value={householdId} disabled={busy} onChange={(e) => run("/api/session", "POST", { side: "client", id: e.target.value })}>
             {EXAMPLES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
         <Link href="/">Go to the office side</Link>
-      </footer>
-    </div>
+    </>
   );
 }
 

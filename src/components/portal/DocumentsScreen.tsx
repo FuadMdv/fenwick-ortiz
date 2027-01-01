@@ -4,7 +4,7 @@ import { PenLine } from "lucide-react";
 import Link from "next/link";
 import { Loading } from "@/components/ui";
 import { useApi } from "@/components/useApi";
-import { shortDay } from "@/lib/clock";
+import { shortDay, taxYear } from "@/lib/clock";
 import type { PortalView } from "@/lib/portal";
 import { ClientFolder } from "./ClientFolder";
 import { QuestionCard } from "./QuestionCard";
@@ -21,9 +21,9 @@ function standing({ stage, lines, questions, preparer, otherUploads, signing }: 
   const inCheck = lines.filter((line) => line.state === "review").length + otherUploads.filter((d) => d.isBeingChecked).length;
   const unanswered = questions.filter((q) => q.answer === null).length;
 
-  if (signing?.acceptedOn) return { headline: "Your 2026 return is filed", next: "The IRS accepted it. There is nothing else to send." };
+  if (signing?.acceptedOn) return { headline: `Your ${taxYear()} return is filed`, next: "The IRS accepted it. There is nothing else to send." };
   if (signing?.signers.some((signer) => !signer.signedOn)) return { headline: "Your return is ready to sign", next: "We file it as soon as everyone has signed." };
-  if (stage === "finished") return { headline: "Your 2026 return is finished", next: signing ? "It is signed, and we take care of the filing." : "A partner checks it now. Then we ask you to sign it." };
+  if (stage === "finished") return { headline: `Your ${taxYear()} return is finished`, next: signing ? "It is signed, and we take care of the filing." : "A partner checks it now. Then we ask you to sign it." };
   if (stage === "started") return { headline: "We are working on your return", next: `${preparer} has everything and is preparing it now.` };
   if (missing > 0) return { headline: `${inWords(missing)} ${missing === 1 ? "document" : "documents"} to go`, next: `${preparer} starts your return when ${missing === 1 ? "it arrives" : "they arrive"}.` };
   if (unanswered > 0) return { headline: `${inWords(unanswered)} ${unanswered === 1 ? "answer" : "answers"} to go`, next: `${preparer} can start your return after that.` };

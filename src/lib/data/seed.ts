@@ -1,6 +1,6 @@
 import { papers } from "../ai/papers";
 import { buildChecklist, questionsForNewClient } from "../checklist";
-import { addDays } from "../clock";
+import { addDays, TAX_YEAR } from "../clock";
 import { itemName } from "../forms";
 import { decide } from "../matching";
 import { redact } from "../redact";
@@ -45,18 +45,19 @@ function arrivedDocuments(entry: Entry, householdId: string, items: ChecklistIte
     status: "accepted",
     kind: item.kind,
     payer: item.payer,
-    taxYear: 2026,
+    taxYear: TAX_YEAR,
     confidence: "high",
     itemId: item.id,
     reviewReason: null,
     returnReason: null,
     text: null,
     checkedBy: null,
+    hasFile: false,
   }));
 }
 
 function openQuestion(entry: Entry, householdId: string): Question[] {
-  if (!entry.last) return questionsForNewClient(householdId);
+  if (!entry.last) return questionsForNewClient(householdId, TAX_YEAR);
   if (!entry.question) return [];
   return [{ id: `${householdId}-question-1`, householdId, text: entry.question, answer: null, ifYes: null }];
 }
@@ -104,12 +105,12 @@ export function buildSeed(): Data {
   for (const paper of papers) {
     if (!paper.uploadedOn) continue;
     const reading = paper.recorded;
-    const { itemId, reviewReason } = decide(reading, data.items[paper.householdId], data.documents.filter((d) => d.householdId === paper.householdId));
+    const { itemId, reviewReason } = decide(reading, data.items[paper.householdId], data.documents.filter((d) => d.householdId === paper.householdId), TAX_YEAR);
     data.documents.push({
       id: paper.id, householdId: paper.householdId, fileName: paper.fileName, uploadedOn: paper.uploadedOn,
       status: reviewReason ? "review" : "accepted",
       kind: reading?.kind ?? "other", payer: reading?.payer ?? null, taxYear: reading?.taxYear ?? null, confidence: reading?.confidence ?? null,
-      itemId, reviewReason, returnReason: null, text: paper.text && redact(paper.text), checkedBy: null,
+      itemId, reviewReason, returnReason: null, text: paper.text && redact(paper.text), checkedBy: null, hasFile: false,
     });
   }
   addFilings(data);

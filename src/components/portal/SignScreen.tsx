@@ -7,7 +7,7 @@ import { ReturnSheet } from "@/components/filing/ReturnSheet";
 import { InvoiceLines } from "@/components/invoices/InvoiceLines";
 import { Loading } from "@/components/ui";
 import { useAction, useApi } from "@/components/useApi";
-import { shortDay } from "@/lib/clock";
+import { shortDay, taxYear } from "@/lib/clock";
 import type { PortalView, SigningView } from "@/lib/portal";
 import styles from "./sign.module.css";
 
@@ -33,7 +33,7 @@ export function SignScreen() {
         <p className={styles.next}>We will ask you as soon as {data.preparer} has finished your return and a partner has checked it.</p>
         <Link className="btn btn-main" href="/portal"><FileText /> See your documents</Link>
       </section>
-      <div className="desk"><div className={styles.blank}><b>Tax return 2026</b><p>It will lie here when it is ready.</p></div></div>
+      <div className="desk"><div className={styles.blank}><b>Tax return {taxYear()}</b><p>It will lie here when it is ready.</p></div></div>
     </div>
   );
 

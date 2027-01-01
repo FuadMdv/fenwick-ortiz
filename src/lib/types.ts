@@ -61,6 +61,8 @@ export type TaxDocument = {
   text: string | null;
   /** Staff member who checked it. Null when it was sorted without a person. */
   checkedBy: string | null;
+  /** The upload itself is kept. The sample papers of the demo have none. */
+  hasFile: boolean;
 };
 
 export type Question = {

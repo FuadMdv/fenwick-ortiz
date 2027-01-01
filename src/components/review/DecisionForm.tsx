@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { RETURN_REASONS, STATE_NAME } from "@/components/office/words";
+import { returnReasons, STATE_NAME } from "@/components/office/words";
 import { useAction } from "@/components/useApi";
 import { FORM_MEANING, formName, CHECKLIST_KINDS, type FormKind } from "@/lib/forms";
-import { RETURN_NOTE } from "@/lib/return-notes";
+import { returnNote } from "@/lib/return-notes";
 import type { ReturnReason, ReviewReason } from "@/lib/types";
 import type { Paper } from "./reading";
 import styles from "./review.module.css";
@@ -82,9 +82,9 @@ export function DecisionForm({ paper }: { paper: Paper }) {
         {place === "return" && (
           <div className={styles.more}>
             <select className="input" aria-label="Why it goes back" value={reason} onChange={(e) => setReason(e.target.value as ReturnReason)}>
-              {RETURN_REASONS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+              {returnReasons().map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
             </select>
-            <p>They will read: “{RETURN_NOTE[reason]}”</p>
+            <p>They will read: “{returnNote(reason)}”</p>
           </div>
         )}
       </fieldset>

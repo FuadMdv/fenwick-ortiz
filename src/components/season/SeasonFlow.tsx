@@ -40,7 +40,7 @@ export function SeasonFlow({ days, group, height: wanted = HEIGHT }: FlowProps) 
   const height = isNarrow ? Math.min(PHONE_HEIGHT, wanted) : wanted;
   const floor = height - LABELS;
   const x = (day: number) => LEFT + (day / (days.length - 1)) * (width - LEFT - 6);
-  const y = (n: number) => floor - (n / households) * (floor - TOP);
+  const y = (n: number) => floor - (n / Math.max(households, 1)) * (floor - TOP);
   const today = thisYear.length - 1;
   const nowAt = x(today);
 

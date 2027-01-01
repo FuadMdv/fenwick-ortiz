@@ -5,6 +5,7 @@ import { STAGE_PAPER } from "@/components/office/words";
 import { Tile, Tiles } from "@/components/Tiles";
 import { Loading, PageHead, Panel } from "@/components/ui";
 import { useApi } from "@/components/useApi";
+import { weekday } from "@/lib/clock";
 import type { SeasonView } from "@/lib/office";
 import type { Counts } from "@/lib/season";
 import { STAGES } from "@/lib/stages";
@@ -62,7 +63,7 @@ export function SeasonScreen() {
 
   return (
     <div className={styles.season}>
-      <PageHead title={headline(today(group), group.lastYear[group.thisYear.length - 1])} note={`${group === everyone ? "Compared" : `${group.name}, compared`} with the same Tuesday last year`}>
+      <PageHead title={headline(today(group), group.lastYear[group.thisYear.length - 1])} note={`${group === everyone ? "Compared" : `${group.name}, compared`} with the same ${weekday(data.today)} last year`}>
         {group !== everyone && <button className="btn" onClick={() => setGroupId(everyone.id)}>Show everyone</button>}
       </PageHead>
       <Tiles label="Where the returns are">

@@ -32,7 +32,7 @@ function intoWeeks(field: FieldDay[]) {
  */
 export function WeekColumns({ field, today, chosen, onChoose }: ColumnsProps) {
   const weeks = intoWeeks(field);
-  const top = Math.ceil(Math.max(...weeks.map(({ total }) => total)) / STEP) * STEP;
+  const top = Math.ceil(Math.max(1, ...weeks.map(({ total }) => total)) / STEP) * STEP;
   const marks = Array.from({ length: top / STEP + 1 }, (_, n) => top - n * STEP);
 
   return (

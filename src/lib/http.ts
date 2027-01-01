@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { changeData, withData } from "./data/store";
 import { AppError } from "./errors";
+import { asVisitor } from "./session";
 
 type Work = () => unknown | Promise<unknown>;
 
@@ -13,7 +14,7 @@ export const respondAndSave = (work: Work) => answer(() => changeData(work));
 /** Turns expected refusals into plain answers. Unexpected errors stay on the server. */
 async function answer(work: Work) {
   try {
-    return Response.json((await work()) ?? { ok: true }, { headers: { "Cache-Control": "private, no-store" } });
+    return Response.json((await asVisitor(work)) ?? { ok: true }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     if (error instanceof AppError) return Response.json({ error: error.message }, { status: error.status });
     if (error instanceof z.ZodError) return Response.json({ error: "Something in this request is missing or wrong." }, { status: 400 });

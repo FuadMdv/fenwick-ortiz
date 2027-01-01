@@ -4,6 +4,7 @@ import { CalendarRange, FileSearch, Files, FolderCheck, PenLine, Receipt, Search
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
+import { SignOut } from "@/components/sign-in/SignOut";
 import { useAction, useApi } from "@/components/useApi";
 import type { MenuView } from "@/lib/office";
 import { initials } from "./words";
@@ -36,14 +37,19 @@ export function OfficeShell({ children }: { children: ReactNode }) {
             <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined}>{icon}{label}{count ? <span>{count}</span> : null}</Link>
           ))}
         </nav>
-        <nav className={styles.menu} aria-labelledby="menu-clients">
-          <h2 id="menu-clients">Clients</h2>
-          <Link href="/portal"><Smartphone />Client portal</Link>
-        </nav>
-        {menu && <PersonSwitch menu={menu} />}
+        {menu?.people && (
+          <nav className={styles.menu} aria-labelledby="menu-clients">
+            <h2 id="menu-clients">Clients</h2>
+            <Link href="/portal"><Smartphone />Client portal</Link>
+          </nav>
+        )}
+        {menu && (menu.people ? <PersonSwitch person={menu.person} people={menu.people} /> : <div className={styles.signOut}><SignOut name={menu.person.name} /></div>)}
       </aside>
 
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main}>
+        {children}
+        {menu && !menu.people && <div className={styles.signOutPhone}><SignOut name={menu.person.name} /></div>}
+      </main>
 
       <nav className={styles.tabs} aria-label="Office, small screen">
         {items.map(({ href, short, icon }) => <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined}>{icon}{short}</Link>)}
@@ -75,16 +81,18 @@ function SearchBox() {
   );
 }
 
-/** Stands in for sign-in: shows how the same screens look to a partner and to a preparer. */
-function PersonSwitch({ menu }: { menu: MenuView }) {
+type SwitchProps = { person: MenuView["person"]; people: NonNullable<MenuView["people"]> };
+
+/** Only in the demo: shows how the same screens look to a partner and to a preparer. */
+function PersonSwitch({ person: current, people }: SwitchProps) {
   const { run, busy } = useAction();
   return (
     <label className={styles.person}>
-      <span className={styles.face}>{initials(menu.person.name)}</span>
-      <select aria-label="Signed in as" value={menu.person.id} disabled={busy} onChange={(e) => run("/api/session", "POST", { side: "staff", id: e.target.value })}>
-        {menu.people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
+      <span className={styles.face}>{initials(current.name)}</span>
+      <select aria-label="Signed in as" value={current.id} disabled={busy} onChange={(e) => run("/api/session", "POST", { side: "staff", id: e.target.value })}>
+        {people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
       </select>
-      <small>{menu.person.role === "partner" ? "Partner" : "Preparer"}</small>
+      <small>{current.role === "partner" ? "Partner" : "Preparer"}</small>
     </label>
   );
 }

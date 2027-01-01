@@ -1,20 +1,22 @@
+import { uuidOf } from "@/company/ids";
 import { hasKey } from "./ai/recognize";
-import { TODAY } from "./clock";
+import { today } from "./clock";
 import { data, ofHousehold } from "./data/store";
 import { AppError } from "./errors";
 import { invoiceDue, invoiceTotal, signersOf } from "./filing";
 import { itemName } from "./forms";
 import { acceptsFiles, samplesFor } from "./intake";
 import { itemState } from "./readiness";
-import { RETURN_NOTE } from "./return-notes";
+import { returnNote } from "./return-notes";
 import { returnSheet } from "./return-sheet";
+import { isDemo } from "./session";
 import type { Household, TaxDocument } from "./types";
 
 /** What happened to an upload, in the client's words. Internal reasons and notes stay with the staff. */
 function uploadNote(document: TaxDocument) {
   if (document.status === "accepted") return "Received";
   if (document.status === "review") return "A person at our office is checking this one.";
-  return RETURN_NOTE[document.returnReason ?? "unreadable"];
+  return returnNote(document.returnReason ?? "unreadable");
 }
 
 /** Everything a client may see. Built field by field, so nothing new leaks in by accident. */
@@ -45,6 +47,7 @@ export function portalView(household: Household) {
       .map((d) => ({ id: d.id, fileName: d.fileName, uploadedOn: d.uploadedOn, note: uploadNote(d), isBeingChecked: d.status === "review", needsAction: d.status === "returned" && d.returnReason !== "not-needed" })),
     questions: questions.map(({ id, text, answer }) => ({ id, text, answer })),
     reminder: lastReminder && household.startedOn === null ? { sentOn: lastReminder.sentOn, text: lastReminder.text } : null,
+    isDemo: isDemo(),
     acceptsFiles: acceptsFiles(),
     usesSavedAnswers: !hasKey(),
     samples: samplesFor(household).map(({ id, fileName }) => ({ id, fileName })),
@@ -76,15 +79,7 @@ export function signReturn(household: Household, signer: string, typedName: stri
   if (filing.signatures.some((s) => s.name === signer)) throw new AppError(409, `${signer} has already signed.`);
   const plain = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
   if (plain(typedName) !== plain(signer)) throw new AppError(400, `Type the full name, ${signer}.`);
-  filing.signatures.push({ name: signer, on: TODAY });
-}
-
-/** The answer to one upload, shown right after it is sent. */
-export function uploadResult(document: TaxDocument) {
-  const item = data().items[document.householdId].find((i) => i.id === document.itemId);
-  return document.status === "accepted" && item
-    ? { ticked: true, text: `${document.fileName} is your ${itemName(item)}. We ticked it off.` }
-    : { ticked: false, text: `We got ${document.fileName}. A person at our office will check it.` };
+  filing.signatures.push({ name: signer, on: today() });
 }
 
 function requireOpen(household: Household) {
@@ -109,7 +104,7 @@ export function answerQuestion(household: Household, questionId: string, answer:
   question.answer = answer;
   if (!question.ifYes) return;
 
-  const itemId = `${question.id}-item`;
+  const itemId = uuidOf(`${question.id}-item`);
   const existing = items.findIndex((i) => i.id === itemId);
   if (answer === "yes" && existing === -1) items.push({ ...question.ifYes, id: itemId, payer: null, notThisYear: false });
   if (answer === "no" && existing !== -1 && !documents.some((d) => d.itemId === itemId)) items.splice(existing, 1);

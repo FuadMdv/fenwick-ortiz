@@ -1,3 +1,4 @@
+import { taxYear } from "./clock";
 import type { FormKind } from "./forms";
 import type { ChecklistItem, LastYearReturn, Question } from "./types";
 
@@ -30,12 +31,12 @@ export function buildChecklist(householdId: string, last: LastYearReturn | null,
 }
 
 /** A new client has no last return, so short questions build the list instead. */
-export function questionsForNewClient(householdId: string): Question[] {
+export function questionsForNewClient(householdId: string, year = taxYear()): Question[] {
   const ask = (text: string, kind: FormKind, title: string | null, reason: string) => ({ text, ifYes: { kind, title, reason } });
   return [
-    ask("Did you work for an employer in 2026?", "W-2", null, "You told us you had a job in 2026."),
-    ask("Did you earn money as a freelancer in 2026?", "1099-NEC", null, "You told us you did freelance work in 2026."),
-    ask("Did a bank pay you interest in 2026?", "1099-INT", null, "You told us a bank paid you interest."),
-    ask("Did you pay a mortgage in 2026?", "1098", null, "You told us you have a mortgage."),
+    ask(`Did you work for an employer in ${year}?`, "W-2", null, `You told us you had a job in ${year}.`),
+    ask(`Did you earn money as a freelancer in ${year}?`, "1099-NEC", null, `You told us you did freelance work in ${year}.`),
+    ask(`Did a bank pay you interest in ${year}?`, "1099-INT", null, "You told us a bank paid you interest."),
+    ask(`Did you pay a mortgage in ${year}?`, "1098", null, "You told us you have a mortgage."),
   ].map((question, i) => ({ ...question, id: `${householdId}-question-${i + 1}`, householdId, answer: null }));
 }

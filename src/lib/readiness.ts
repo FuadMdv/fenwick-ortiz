@@ -1,4 +1,4 @@
-import { DEADLINE, EXTENDED_DEADLINE } from "./clock";
+import { deadline, extendedDeadline } from "./clock";
 import type { ChecklistItem, Household, Question, TaxDocument } from "./types";
 
 export type ItemState = "received" | "review" | "missing" | "not-this-year";
@@ -44,7 +44,7 @@ export function waitingFor({ missing, toCheck, answers, open, noChecklist }: Rea
   return `${open} things`;
 }
 
-export const deadlineOf = (household: Pick<Household, "extensionFiled">) => (household.extensionFiled ? EXTENDED_DEADLINE : DEADLINE);
+export const deadlineOf = (household: Pick<Household, "extensionFiled">) => (household.extensionFiled ? extendedDeadline() : deadline());
 
 /** The day the last paper arrived. */
 export const lastUpload = (documents: TaxDocument[]) => documents.map((d) => d.uploadedOn).sort().at(-1) ?? null;

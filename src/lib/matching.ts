@@ -1,4 +1,4 @@
-import { TAX_YEAR } from "./clock";
+import { taxYear } from "./clock";
 import { FORM_KINDS } from "./forms";
 import { itemState } from "./readiness";
 import type { Reading } from "./ai/reading";
@@ -22,7 +22,7 @@ function findItem(reading: Reading, items: ChecklistItem[]) {
  * The AI only describes a paper. This function decides what happens to it.
  * A line is ticked off when every check passes; anything else goes to a person with the reason.
  */
-export function decide(reading: Reading | null, items: ChecklistItem[], documents: TaxDocument[]): Decision {
+export function decide(reading: Reading | null, items: ChecklistItem[], documents: TaxDocument[], year = taxYear()): Decision {
   const review = (reviewReason: ReviewReason, itemId: string | null = null): Decision => ({ itemId, reviewReason });
 
   if (!reading) return review("unreadable");
@@ -33,7 +33,7 @@ export function decide(reading: Reading | null, items: ChecklistItem[], document
   // A line that is already ticked keeps its tick while the second paper is checked.
   const suggested = item && !alreadyIn ? item.id : null;
 
-  if (reading.taxYear !== null && reading.taxYear !== TAX_YEAR) return review("wrong-year", suggested);
+  if (reading.taxYear !== null && reading.taxYear !== year) return review("wrong-year", suggested);
   if (reading.confidence !== "high") return review("unsure", suggested);
   if (reading.taxYear === null) return review("no-year", suggested);
   if (alreadyIn) return review("duplicate");

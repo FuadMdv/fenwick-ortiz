@@ -1,3 +1,4 @@
+import { taxYear } from "@/lib/clock";
 import type { PaperKind } from "@/components/Tiles";
 import type { StageId } from "@/lib/stages";
 import type { FilingStep } from "@/lib/filing";
@@ -22,7 +23,7 @@ export const REVIEW_REASON: Record<ReviewReason, { short: string; full: string }
   unreadable: { short: "No text to read", full: "No text could be read from this file, so the AI did not look at it." },
   unsure: { short: "The AI is not sure", full: "Parts of this paper are hard to read. The AI made a suggestion but is not sure." },
   "unknown-type": { short: "Not a tax form", full: "This does not look like any document on our list." },
-  "wrong-year": { short: "Another tax year", full: "This paper is not for tax year 2026." },
+  "wrong-year": { short: "Another tax year", full: "This paper is for a year we do not need." },
   "no-year": { short: "No tax year", full: "The tax year could not be found on this paper." },
   duplicate: { short: "Already have one", full: "This line is already ticked off. This may be a second copy or a corrected form." },
   "new-payer": { short: "New payer", full: "This payer was not on last year's return." },
@@ -30,8 +31,8 @@ export const REVIEW_REASON: Record<ReviewReason, { short: string; full: string }
   reopened: { short: "Second look", full: "Someone at the office asked for a second look at this one." },
 };
 
-export const RETURN_REASONS: { id: ReturnReason; label: string }[] = [
-  { id: "wrong-year", label: "Ask for the 2026 one" },
+export const returnReasons = (): { id: ReturnReason; label: string }[] => [
+  { id: "wrong-year", label: `Ask for the ${taxYear()} one` },
   { id: "unreadable", label: "Ask for a clearer photo" },
   { id: "not-needed", label: "Tell them it is not needed" },
 ];

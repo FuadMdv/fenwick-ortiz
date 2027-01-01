@@ -1,4 +1,4 @@
-import { TAX_YEAR } from "@/lib/clock";
+import { taxYear as ourYear } from "@/lib/clock";
 import type { DocumentView } from "@/lib/office";
 
 export type Mark = { found: string; label: string; isWrong?: boolean };
@@ -7,7 +7,7 @@ export type Mark = { found: string; label: string; isWrong?: boolean };
 export function marksOf({ kind, taxYear, payer }: Pick<DocumentView, "kind" | "taxYear" | "payer">): Mark[] {
   const marks: Mark[] = [];
   if (kind !== "other" && kind !== "receipt") marks.push({ found: kind, label: "Type" });
-  if (taxYear) marks.push({ found: String(taxYear), label: taxYear === TAX_YEAR ? "Tax year" : "Wrong year", isWrong: taxYear !== TAX_YEAR });
+  if (taxYear) marks.push({ found: String(taxYear), label: taxYear === ourYear() ? "Tax year" : "Wrong year", isWrong: taxYear !== ourYear() });
   if (payer) marks.push({ found: payer, label: "From" });
   return marks;
 }

@@ -4,6 +4,7 @@ import { recognize } from "../src/lib/ai/recognize";
 import { buildSeed } from "../src/lib/data/seed";
 import { decide } from "../src/lib/matching";
 import { redact } from "../src/lib/redact";
+import { measureCalls } from "./measure";
 
 /** What must happen to each paper: the line it ticks off, or the reason a person looks at it. */
 const cases = [
@@ -25,7 +26,8 @@ if (isLive && !process.env.ANTHROPIC_API_KEY) {
 }
 
 const data = buildSeed();
-let failed = 0;
+const save = isLive ? measureCalls() : null;
+const failed: string[] = [];
 
 for (const { paper: id, name, expected } of cases) {
   const paper = papers.find((p) => p.id === id)!;
@@ -35,9 +37,10 @@ for (const { paper: id, name, expected } of cases) {
   const reading = isLive ? await recognize(redact(paper.text!), items) : readingSchema.parse(paper.recorded);
   const decision = decide(reading, items, documents);
   const actual = decision.reviewReason ?? decision.itemId;
-  if (actual !== expected) failed += 1;
+  if (actual !== expected) failed.push(name);
   console.log(`${actual === expected ? "pass" : "FAIL"}  ${name}: ${actual}${actual === expected ? "" : `, expected ${expected}`}`);
 }
 
-console.log(`\n${cases.length - failed} of ${cases.length} passed (${isLive ? "live model" : "recorded answers"})`);
-process.exit(failed ? 1 : 0);
+console.log(`\n${cases.length - failed.length} of ${cases.length} passed (${isLive ? "live model" : "recorded answers"})`);
+await save?.({ passed: cases.length - failed.length, total: cases.length, failed });
+process.exit(failed.length ? 1 : 0);

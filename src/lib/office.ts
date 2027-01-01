@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { documentFor, householdFor, requirePartner, visibleHouseholds } from "./access";
-import { addDays, DEADLINE, daysBetween, TODAY } from "./clock";
+import { addDays, deadline, daysBetween, today } from "./clock";
 import { data, ofHousehold } from "./data/store";
 import { AppError } from "./errors";
 import { lastYearAhead, seasonField, type FieldPaper } from "./field";
@@ -9,6 +9,7 @@ import { countForUs, filingRow } from "./filing-office";
 import { FORM_KINDS, itemName, CHECKLIST_KINDS, type FormKind } from "./forms";
 import { byDeadline, deadlineOf, itemState, lastUpload, readinessOf, waitingFor, type ItemState } from "./readiness";
 import { checkReminder } from "./reminders";
+import { isDemo } from "./session";
 import { countsOn, pastProgress, SAME_WEEKDAY_LAST_YEAR, seasonCurves, seasonDays, type Progress } from "./season";
 import type { ChecklistItem, Household, ReturnReason, Staff, TaxDocument } from "./types";
 
@@ -73,7 +74,7 @@ function summary(household: Household) {
     since: lastUpload(documents),
     /** Who has to move first. Only when nothing is left for the client is it up to us. */
     heldBy: readiness.missing + readiness.answers > 0 ? "client" as const : "office" as const,
-    reminder: checkReminder({ ...records, today: TODAY }),
+    reminder: checkReminder({ ...records, today: today() }),
     cells: CHECKLIST_KINDS.map((kind) => cellFor(kind, items, documents)),
   };
 }
@@ -107,7 +108,7 @@ function fieldPapersOf(household: Household): FieldPaper[] {
   const missing = items.filter((item) => !household.startedOn && itemState(item, documents) === "missing").map((item): FieldPaper => ({
     id: item.id, householdId: household.id, name: itemName(item), on: deadlineOf(household), state: "missing",
   }));
-  const lastYear = household.pastSeason ? lastYearAhead(household.id, household.pastSeason, TODAY) : [];
+  const lastYear = household.pastSeason ? lastYearAhead(household.id, household.pastSeason, today()) : [];
   return [...arrived, ...lastYear, ...missing];
 }
 
@@ -116,14 +117,14 @@ export function queueView(viewer: Staff) {
   const households = visibleHouseholds(viewer);
   const lastYear = households.flatMap((h) => (h.pastSeason ? pastProgress(h.pastSeason) : []));
   return {
-    today: TODAY,
-    daysLeft: daysBetween(TODAY, DEADLINE),
+    today: today(),
+    daysLeft: daysBetween(today(), deadline()),
     /** In the order they should be worked on. */
     rows: households.filter((h) => !h.startedOn).map(summary).sort(byDeadline),
     total: households.length,
     started: households.filter((h) => h.startedOn && !h.finishedOn).length,
     finished: households.filter((h) => h.finishedOn).length,
-    completeByNowLastYear: countsOn(addDays(TODAY, SAME_WEEKDAY_LAST_YEAR), lastYear).papersIn,
+    completeByNowLastYear: countsOn(addDays(today(), SAME_WEEKDAY_LAST_YEAR), lastYear).papersIn,
     field: seasonField(households.flatMap(fieldPapersOf)),
     names: Object.fromEntries(households.map((h) => [h.id, { name: h.name, preparer: staffName(h.preparerId), stage: stageOf(h) }])),
     toCheck: documentsToCheck(viewer).length,
@@ -139,11 +140,11 @@ export function householdsView(viewer: Staff) {
 export type HouseholdsView = ReturnType<typeof householdsView>;
 
 function documentView(document: TaxDocument) {
-  const { id, fileName, uploadedOn, status, kind, payer, taxYear, confidence, itemId, reviewReason, text, checkedBy } = document;
+  const { id, fileName, uploadedOn, status, kind, payer, taxYear, confidence, itemId, reviewReason, text, checkedBy, hasFile } = document;
   return {
     id, fileName, uploadedOn, status, kind, payer, taxYear, confidence, itemId, reviewReason, text,
     checkedBy: checkedBy && staffName(checkedBy),
-    fileUrl: data().files.has(id) ? fileLink(id) : null,
+    fileUrl: hasFile ? fileLink(id) : null,
   };
 }
 export type DocumentView = ReturnType<typeof documentView>;
@@ -234,10 +235,10 @@ export function seasonView(viewer: Staff) {
     id,
     name,
     households: members.length,
-    ...seasonCurves(members.map(progressOf), members.flatMap((h) => (h.pastSeason ? pastProgress(h.pastSeason) : [])), TODAY),
+    ...seasonCurves(members.map(progressOf), members.flatMap((h) => (h.pastSeason ? pastProgress(h.pastSeason) : [])), today()),
   });
   return {
-    today: TODAY,
+    today: today(),
     days: seasonDays(),
     groups: [
       group("everyone", "Everyone", households),
@@ -250,7 +251,8 @@ export type SeasonView = ReturnType<typeof seasonView>;
 export function menuView(viewer: Staff) {
   return {
     person: viewer,
-    people: data().staff.map(({ id, name, role }) => ({ id, name, role })),
+    /** Everyone to switch to in the demo. Null in a real office, where people sign in. */
+    people: isDemo() ? data().staff.map(({ id, name, role }) => ({ id, name, role })) : null,
     ready: visibleHouseholds(viewer).map(summary).filter((h) => h.stage === "Not started" && h.group === "ready").length,
     toCheck: documentsToCheck(viewer).length,
     toFile: countForUs(viewer),
@@ -265,7 +267,7 @@ export function startReturn(viewer: Staff, id: string) {
   const { items, documents, questions } = ofHousehold(id);
   if (household.startedOn) throw new AppError(409, "This return is already started.");
   if (readinessOf(items, documents, questions).group !== "ready") throw new AppError(409, "This return is still waiting for something.");
-  household.startedOn = TODAY;
+  household.startedOn = today();
 }
 
 export function finishReturn(viewer: Staff, id: string) {
@@ -273,7 +275,7 @@ export function finishReturn(viewer: Staff, id: string) {
   const { documents } = ofHousehold(id);
   if (!household.startedOn || household.finishedOn) throw new AppError(409, "Only a return in preparation can be finished.");
   if (documents.some((d) => d.status === "review")) throw new AppError(409, "A new upload is waiting for a check. Look at it first.");
-  household.finishedOn = TODAY;
+  household.finishedOn = today();
   household.sentBack = null;
   data().filings[id] = { checkedBy: null, checkedOn: null, signatures: [], filedOn: null, answer: null, invoice: null };
 }
@@ -290,9 +292,9 @@ export function sendReminders(viewer: Staff, ids: string[]) {
   const households = [...new Set(ids)].map((id) => householdFor(viewer, id));
   let sent = 0;
   for (const household of households) {
-    const check = checkReminder({ ...ofHousehold(household.id), today: TODAY });
+    const check = checkReminder({ ...ofHousehold(household.id), today: today() });
     if (household.startedOn || !check.allowed) continue;
-    data().reminders.push({ id: randomUUID(), householdId: household.id, sentOn: TODAY, sentBy: viewer.id, text: check.text });
+    data().reminders.push({ id: randomUUID(), householdId: household.id, sentOn: today(), sentBy: viewer.id, text: check.text });
     sent += 1;
   }
   return sent;

@@ -1,4 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { companyDatabase } from "@/company/database";
+import { tableState } from "@/company/table-state";
+import { companyTables, readFile } from "@/company/tables";
 import { database, postgresState, type SharedState } from "../shared-state";
 import type { ChecklistItem, Filing, Household, Question, Reminder, Staff, TaxDocument } from "../types";
 import { buildSeed } from "./seed";
@@ -21,24 +24,34 @@ export type Data = {
 
 /**
  * The only place that knows where data lives. Without a database it stays in memory. In the public demo each request
- * opens the state that all servers share. For a real office the tables and access rules are in supabase/migrations.
+ * opens the state that all servers share. A real office has the tables of supabase/migrations.
  */
 const memory = globalThis as typeof globalThis & { fenwickData?: Data; fenwickState?: SharedState<Data> };
 const opened = new AsyncLocalStorage<Data>();
 export const data = (): Data => opened.getStore() ?? (memory.fenwickData ??= buildSeed());
 
+function sharedState(): SharedState<Data> | null {
+  const [office, demo] = [companyDatabase(), database()];
+  if (office) return (memory.fenwickState ??= tableState(office, companyTables));
+  return demo && (memory.fenwickState ??= postgresState(demo, buildSeed));
+}
+
 /** Runs a request that only looks at the data. */
 export async function withData<T>(work: () => T | Promise<T>): Promise<T> {
-  const db = database();
-  if (!db) return work();
-  return opened.run(await (memory.fenwickState ??= postgresState(db, buildSeed)).read(), work);
+  const state = sharedState();
+  return state ? opened.run(await state.read(), work) : work();
 }
 
 /** Runs a request that changes the data. If it fails, nothing is saved. */
 export async function changeData<T>(work: () => T | Promise<T>): Promise<T> {
-  const db = database();
-  if (!db) return work();
-  return (memory.fenwickState ??= postgresState(db, buildSeed)).change((state) => opened.run(state, work));
+  const state = sharedState();
+  return state ? state.change((current) => opened.run(current, work)) : work();
+}
+
+/** One upload, read only when somebody opens it. */
+export async function storedFile(documentId: string): Promise<StoredFile | null> {
+  const office = companyDatabase();
+  return office ? readFile(office, documentId) : data().files.get(documentId) ?? null;
 }
 
 export const resetData = () => (memory.fenwickData = buildSeed());

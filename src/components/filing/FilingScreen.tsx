@@ -75,7 +75,7 @@ function standing({ step, unsigned, answer, filedOn, total }: FilingRow, canChec
   if (step === "file") return "Everyone has signed. It can go to the IRS.";
   if (step === "rejected") return answer!.reason;
   if (step === "accepted") return `The IRS accepted it on ${shortDay(answer!.on)}.${total ? ` The invoice was $${total}.` : ""}`;
-  return `Sent on ${shortDay(filedOn!)}. The IRS usually answers within two days.`;
+  return `Sent on ${shortDay(filedOn!)}. Write down what the IRS answers, usually within two days.`;
 }
 
 type ChosenProps = { row: FilingRow; canCheck: boolean; onStay: () => void; onBack: () => void };
@@ -103,6 +103,12 @@ function ChosenReturn({ row, canCheck, onStay, onBack }: ChosenProps) {
             <button className="btn btn-main" disabled={busy} onClick={() => change({ action: "approve" })}><Check /> Approve</button>
           </div>
         )}
+        {step === "sent" && note === null && (
+          <div className={styles.actions}>
+            <button className="btn" onClick={() => setNote("")}><Undo2 /> Rejected</button>
+            <button className="btn btn-main" disabled={busy} onClick={() => change({ action: "answer", reason: null })}><Check /> Accepted</button>
+          </div>
+        )}
         {(step === "file" || step === "rejected") && (
           <div className={styles.actions}><button className="btn btn-main" disabled={busy} onClick={() => change({ action: "file" })}><Send /> {step === "file" ? "File with the IRS" : "File again"}</button></div>
         )}
@@ -112,6 +118,13 @@ function ChosenReturn({ row, canCheck, onStay, onBack }: ChosenProps) {
           <input className="input" aria-label="What should change?" placeholder={`What should ${row.preparer.split(" ")[0]} change?`} value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
           <button className="btn" type="button" onClick={() => setNote(null)}>Cancel</button>
           <button className="btn btn-main" disabled={busy || note.trim().length < 3}>Send back</button>
+        </form>
+      )}
+      {step === "sent" && note !== null && (
+        <form action={() => change({ action: "answer", reason: note })}>
+          <input className="input" aria-label="Why did the IRS reject it?" placeholder="Why did the IRS reject it?" value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
+          <button className="btn" type="button" onClick={() => setNote(null)}>Cancel</button>
+          <button className="btn btn-main" disabled={busy || note.trim().length < 3}>Save</button>
         </form>
       )}
       {error && <p className="problem" role="alert">{error}</p>}
