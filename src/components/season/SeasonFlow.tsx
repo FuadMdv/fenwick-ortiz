@@ -13,7 +13,10 @@ const PHONE_HEIGHT = 300;
 const LEFT = 34;
 const TOP = 14;
 const LABELS = 34;
-const NARROW = 640;
+const NARROW = 480;
+const PHONE = 380;
+/** Room for a date, so the last one is not cut off. */
+const DATE_WIDTH = 60;
 
 /** Steps of the scale that suit both one preparer and the whole firm. */
 const stepFor = (top: number) => (top > 30 ? 20 : top > 12 ? 5 : 2);
@@ -37,7 +40,7 @@ export function SeasonFlow({ days, group, height: wanted = HEIGHT }: FlowProps) 
   const step = stepFor(households);
   const marks = Array.from({ length: Math.floor(households / step) + 1 }, (_, i) => i * step);
   const isNarrow = width < NARROW;
-  const height = isNarrow ? Math.min(PHONE_HEIGHT, wanted) : wanted;
+  const height = width < PHONE ? Math.min(PHONE_HEIGHT, wanted) : wanted;
   const floor = height - LABELS;
   const x = (day: number) => LEFT + (day / (days.length - 1)) * (width - LEFT - 6);
   const y = (n: number) => floor - (n / Math.max(households, 1)) * (floor - TOP);
@@ -70,7 +73,7 @@ export function SeasonFlow({ days, group, height: wanted = HEIGHT }: FlowProps) 
           <path className={styles.current} d={line(thisYear)} />
           <circle cx={nowAt} cy={y(thisYear[today].finished)} r={6} />
           {hovered !== null && <line className={styles.pointer} x1={x(hovered)} x2={x(hovered)} y1={0} y2={floor} />}
-          {days.map((day, i) => i % (isNarrow ? 28 : 14) === 0 && (x(i) < nowAt - 80 || x(i) > nowAt + 40) && <text key={day} x={x(i)} y={height - 8} textAnchor={x(i) > width - 60 ? "end" : "start"}>{shortDay(day)}</text>)}
+          {days.map((day, i) => i % (isNarrow ? 28 : 14) === 0 && (x(i) < nowAt - 80 || x(i) > nowAt + 40) && x(i) < width - DATE_WIDTH && <text key={day} x={x(i)} y={height - 8}>{shortDay(day)}</text>)}
         </svg>
 
         <b className={styles.marker} style={{ left: nowAt }}>Today</b>

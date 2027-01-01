@@ -70,7 +70,7 @@ export function SeasonScreen() {
         {STAGES.map(({ id, name }) => <Tile key={id} label={name} value={now[id]} note={`of ${group.households}`} paper={STAGE_PAPER[id]} />)}
       </Tiles>
       <div className={styles.middle}>
-        <Panel title="Finished returns"><SeasonFlow days={data.days} group={group} height={372} /></Panel>
+        <Panel title="Finished returns"><SeasonFlow days={data.days} group={group} height={470} /></Panel>
         <Panel title="By preparer" side={<ul className={styles.legend}>{STAGES.map(({ id, name }) => <li key={id} data-stage={id}>{name}</li>)}</ul>}>{people}</Panel>
       </div>
       {showsWeeks ? <PapersByWeek /> : <button className={`btn ${styles.more}`} onClick={() => setShowsWeeks(true)}>Show papers by week</button>}
