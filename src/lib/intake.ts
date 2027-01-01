@@ -8,6 +8,7 @@ import { changeData, data, ofHousehold, type StoredFile } from "./data/store";
 import { AppError } from "./errors";
 import { itemName } from "./forms";
 import { decide } from "./matching";
+import { pdfText } from "./pdf-text";
 import { redact } from "./redact";
 import { isDemo } from "./session";
 import { isPublicDemo } from "./shared-state";
@@ -60,10 +61,16 @@ function requireOpen(household: Household) {
 /** The public demo is open to strangers, so nobody can leave a real tax paper there. It takes the samples only. */
 export const acceptsFiles = () => !isDemo() || !isPublicDemo();
 
+async function readWords({ type, bytes }: StoredFile) {
+  if (type === "text/plain") return new TextDecoder().decode(bytes);
+  return type === "application/pdf" ? pdfText(bytes) : null;
+}
+
 /** A file from the client's own device. Without readable text it goes straight to a person. */
 export async function receiveFile(household: Household, fileName: string, file: StoredFile) {
   requireOpen(household);
-  const text = file.type === "text/plain" ? redact(new TextDecoder().decode(file.bytes)) : null;
+  const words = await readWords(file);
+  const text = words && redact(words);
   const reading = text && (await mayCallClaude()) ? await recognize(text, ofHousehold(household.id).items) : null;
   return save(household.id, { fileName, text, reading, file });
 }

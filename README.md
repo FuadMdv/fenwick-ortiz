@@ -107,8 +107,8 @@ The public demo takes the sample papers only, so nobody can leave a real tax doc
 
 ## Limits
 
-- Text is read only from `.txt` files and the sample papers. Photos and PDFs go straight to a person until a text reader
-  is added in `src/lib/intake.ts`.
+- Text is read from PDFs that a program made, `.txt` files and the sample papers. Photos, scans and locked PDFs go straight
+  to a person. An amount without cents, a comma or a dollar sign, such as 950, is not recognized as money and stays in the text.
 - Reminders appear in the client's portal. No email or text message is sent.
 - "File with the IRS" only marks the return as sent. Nothing is filed, and somebody at the office enters the answer of the IRS by hand.
 - A typed name is not yet a legal signature: it needs an identity check first. The engagement letter is not signed here.
