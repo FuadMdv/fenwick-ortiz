@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarRange, FileSearch, Files, FolderCheck, PenLine, Receipt, Search, Smartphone, Users } from "lucide-react";
+import { CalendarClock, CalendarRange, FileSearch, Files, FolderCheck, PenLine, Receipt, Search, Smartphone, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -10,7 +10,7 @@ import type { MenuView } from "@/lib/office";
 import { initials } from "./words";
 import styles from "./shell.module.css";
 
-type MenuItem = { href: string; label: string; short: string; icon: ReactNode; count?: number };
+type MenuItem = { href: string; label: string; short: string; icon: ReactNode; count?: number; /** Left out of the tabs on a phone. The home screen links to it. */ isInMenuOnly?: boolean };
 
 export function OfficeShell({ children }: { children: ReactNode }) {
   const { data: menu } = useApi<MenuView>("/api/staff/me");
@@ -22,6 +22,7 @@ export function OfficeShell({ children }: { children: ReactNode }) {
     { href: "/households", label: "Households", short: "Clients", icon: <Users /> },
     { href: "/review", label: "Review queue", short: "Review", icon: <FileSearch />, count: menu?.toCheck },
     { href: "/filing", label: "Sign and file", short: "Sign", icon: <PenLine />, count: menu?.toFile },
+    { href: "/extensions", label: "More time", short: "Time", icon: <CalendarClock />, count: menu?.toExtend, isInMenuOnly: true },
     ...(isPartner ? [{ href: "/invoices", label: "Invoices", short: "Invoices", icon: <Receipt /> }, { href: "/season", label: "Season", short: "Season", icon: <CalendarRange /> }] : []),
   ];
   const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
@@ -52,7 +53,7 @@ export function OfficeShell({ children }: { children: ReactNode }) {
       </main>
 
       <nav className={styles.tabs} aria-label="Office, small screen">
-        {items.map(({ href, short, icon }) => <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined}>{icon}{short}</Link>)}
+        {items.filter((item) => !item.isInMenuOnly).map(({ href, short, icon }) => <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined}>{icon}{short}</Link>)}
       </nav>
     </div>
   );

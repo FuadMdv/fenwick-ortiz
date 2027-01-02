@@ -60,7 +60,7 @@ describe("readiness", () => {
     expect(waitingFor(answered)).toBe("A checklist");
   });
   it("puts April returns before extended ones, then the longest wait first", () => {
-    const row = (name: string, extensionFiled: boolean, since: string) => ({ name, since, deadline: deadlineOf({ extensionFiled }) });
+    const row = (name: string, isExtended: boolean, since: string) => ({ name, since, deadline: deadlineOf({ extension: isExtended ? { askedBy: "dan", askedOn: since, tax: 0, paid: 0, agreed: { on: since, pays: 0 }, filedOn: since } : null }) });
     const rows = [row("extended", true, "2027-02-01"), row("late", false, "2027-03-05"), row("early", false, "2027-03-02")];
     expect(rows.sort(byDeadline).map((r) => r.name)).toEqual(["early", "late", "extended"]);
     expect(rows[2].deadline).toBe("2027-10-15");

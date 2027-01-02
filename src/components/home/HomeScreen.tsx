@@ -1,6 +1,7 @@
 "use client";
 
 import { BellRing } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { RemindersDrawer } from "@/components/office/RemindersDrawer";
 import { count, countInWords } from "@/components/office/words";
@@ -34,7 +35,7 @@ export function HomeScreen() {
       <header className={styles.head}>
         <div>
           <h1>{headline(sizes.ready)}</h1>
-          <p>{longDay(data.today)}. {data.daysLeft < 0 ? "April 15 has passed." : `${count(data.daysLeft, "day")} left until April 15.`}</p>
+          <p>{longDay(data.today)}. {data.daysLeft < 0 ? "April 15 has passed." : `${count(data.daysLeft, "day")} left until April 15.`}{data.mayBeLate > 0 && <> <Link href="/extensions">{count(data.mayBeLate, "return")} may be late</Link></>}</p>
         </div>
         <button disabled={toRemind.length === 0} onClick={() => setIsReminding(true)}>
           <BellRing /> {toRemind.length === 0 ? "No reminders due" : `Remind ${count(toRemind.length, "client")}`}

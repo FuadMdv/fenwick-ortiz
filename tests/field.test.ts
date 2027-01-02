@@ -42,7 +42,7 @@ describe("the season as a field of papers", () => {
     const completeLastYear = past.filter((season) => season.papers.every((paper) => paper.on <= sameTuesday)).length;
     const completeNow = view.field.flatMap((day) => day.papers).filter((paper) => paper.state === "completes").length;
     expect(view.completeByNowLastYear).toBe(completeLastYear);
-    expect(completeNow - completeLastYear).toBe(7);
+    expect(completeNow - completeLastYear).toBe(12);
   });
 });
 

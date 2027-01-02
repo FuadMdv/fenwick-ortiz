@@ -79,13 +79,26 @@ export type Reminder = { id: string; householdId: string; sentOn: string; sentBy
 /** Last season, kept to compare the two years. Papers are in the order they came, and the last one completed the household. */
 export type PastSeason = { papers: { name: string; on: string }[]; startedOn: string; finishedOn: string };
 
+/** More time to file. Amounts are whole dollars. */
+export type Extension = {
+  askedBy: string;
+  askedOn: string;
+  /** What we expect for the whole year, and what was withheld or paid so far. */
+  tax: number;
+  paid: number;
+  /** The client's yes, and what they pay with the form. */
+  agreed: { on: string; pays: number } | null;
+  filedOn: string | null;
+};
+
 export type Household = {
   id: string;
   name: string;
   members: string;
   state: string;
   preparerId: string;
-  extensionFiled: boolean;
+  /** Form 4868, once somebody here has asked for it. */
+  extension: Extension | null;
   /** Null for a client who is new this year. */
   lastYear: LastYearReturn | null;
   pastSeason: PastSeason | null;

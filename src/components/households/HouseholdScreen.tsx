@@ -59,7 +59,7 @@ export function HouseholdScreen({ id }: { id: string }) {
                 </select>
               )}</dd>
             </div>
-            <div><dt>Due</dt><dd>{shortDay(household.deadline)}{household.extensionFiled && ", extended"}</dd></div>
+            <div><dt>Due</dt><dd>{shortDay(household.deadline)}{household.isExtended && ", extended"}</dd></div>
             {household.filingStep
               ? <div><dt>Now</dt><dd>{FILING_STEP[household.filingStep]}</dd></div>
               : <div><dt>Last year</dt><dd>{household.isNew ? "New client" : `${household.state}, ${household.dependents === 0 ? "no dependents" : count(household.dependents, "dependent")}`}</dd></div>}

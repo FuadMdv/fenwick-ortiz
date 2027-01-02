@@ -1,8 +1,9 @@
 import { uuidOf } from "@/company/ids";
 import { hasKey } from "./ai/recognize";
-import { today } from "./clock";
+import { deadline, extendedDeadline, today } from "./clock";
 import { data, ofHousehold } from "./data/store";
 import { AppError } from "./errors";
+import { balanceOf } from "./extension";
 import { invoiceDue, invoiceTotal, signersOf } from "./filing";
 import { itemName } from "./forms";
 import { acceptsFiles, samplesFor } from "./intake";
@@ -42,6 +43,7 @@ export function portalView(household: Household) {
     stage: household.finishedOn ? "finished" : household.startedOn ? "started" : "collecting",
     lines,
     signing: signingView(household),
+    extension: extensionView(household),
     otherUploads: documents
       .filter((d) => d.itemId === null || d.status === "returned")
       .map((d) => ({ id: d.id, fileName: d.fileName, uploadedOn: d.uploadedOn, note: uploadNote(d), isBeingChecked: d.status === "review", needsAction: d.status === "returned" && d.returnReason !== "not-needed" })),
@@ -54,6 +56,12 @@ export function portalView(household: Household) {
   };
 }
 export type PortalView = ReturnType<typeof portalView>;
+
+/** The form that gives this client more time, without the office's estimate behind it. */
+function extensionView({ extension }: Household) {
+  if (!extension) return null;
+  return { balance: balanceOf(extension), agreed: extension.agreed, filedOn: extension.filedOn, deadline: deadline(), extendedDeadline: extendedDeadline() };
+}
 
 /** What the client signs and pays. Null until a partner has checked the return. */
 function signingView(household: Household) {

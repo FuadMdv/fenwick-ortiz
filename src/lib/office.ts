@@ -3,6 +3,7 @@ import { documentFor, householdFor, requirePartner, visibleHouseholds } from "./
 import { addDays, deadline, daysBetween, today } from "./clock";
 import { data, ofHousehold } from "./data/store";
 import { AppError } from "./errors";
+import { countExtensionsForUs, countLate } from "./extension-office";
 import { lastYearAhead, seasonField, type FieldPaper } from "./field";
 import { fileLink } from "./file-links";
 import { countForUs, filingRow } from "./filing-office";
@@ -119,6 +120,7 @@ export function queueView(viewer: Staff) {
   return {
     today: today(),
     daysLeft: daysBetween(today(), deadline()),
+    mayBeLate: countLate(viewer),
     /** In the order they should be worked on. */
     rows: households.filter((h) => !h.startedOn).map(summary).sort(byDeadline),
     total: households.length,
@@ -157,7 +159,7 @@ export function householdView(viewer: Staff, id: string) {
     state: household.state,
     dependents: household.lastYear?.dependents ?? 0,
     isNew: household.lastYear === null,
-    extensionFiled: household.extensionFiled,
+    isExtended: Boolean(household.extension?.filedOn),
     filingStep: filingRow(household)?.step ?? null,
     sentBack: household.sentBack && { note: household.sentBack.note, by: staffName(household.sentBack.by) },
     preparerId: household.preparerId,
@@ -256,6 +258,7 @@ export function menuView(viewer: Staff) {
     ready: visibleHouseholds(viewer).map(summary).filter((h) => h.stage === "Not started" && h.group === "ready").length,
     toCheck: documentsToCheck(viewer).length,
     toFile: countForUs(viewer),
+    toExtend: countExtensionsForUs(viewer),
   };
 }
 export type MenuView = ReturnType<typeof menuView>;

@@ -7,6 +7,7 @@ import { useApi } from "@/components/useApi";
 import { shortDay, taxYear } from "@/lib/clock";
 import type { PortalView } from "@/lib/portal";
 import { ClientFolder } from "./ClientFolder";
+import { ExtensionCard } from "./ExtensionCard";
 import { QuestionCard } from "./QuestionCard";
 import { QuestionsScreen } from "./QuestionsScreen";
 import { Upload, useUpload } from "./Upload";
@@ -49,6 +50,7 @@ export function DocumentsScreen() {
         <h1>{headline}</h1>
         <p>{next}{canSend && reminder && ` We asked you on ${shortDay(reminder.sentOn)}.`}</p>
         {signing?.signers.some((signer) => !signer.signedOn) && <Link className={`btn btn-main ${styles.sign}`} href="/portal/sign"><PenLine /> Sign the return</Link>}
+        {data.extension && stage !== "finished" && <ExtensionCard extension={data.extension} />}
         {openQuestions.length + otherUploads.length > 0 && (
           <ul className={styles.also}>
             {openQuestions.map((question) => <li key={question.id}><QuestionCard question={question} /></li>)}

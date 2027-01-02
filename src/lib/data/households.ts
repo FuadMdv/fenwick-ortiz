@@ -15,7 +15,10 @@ export type Entry = {
   until: string;
   started?: string;
   finished?: string;
-  extension?: boolean;
+  /** What the preparer estimated, and how far the form got. */
+  extension?: { tax: number; paid: number; askedOn: string; agreedOn?: string; filedOn?: string };
+  /** The day in 2026 the last paper came. K-1s are the late ones. Without it the days are spread over the season. */
+  lastPaperCame?: string;
   question?: string;
   reminded?: string;
 };
@@ -60,7 +63,7 @@ export const entries: Entry[] = [
   { name: "Fontaine", members: "Claire Fontaine", preparer: "theo", last: { employers: ["Northgate Schools"], lenders: ["Hearthline Loans"] }, notThisYear: ["Property tax bill"], until: "03-06" },
   { name: "Garrity", members: "Sean and Una Garrity", preparer: "june", last: { employers: ["Bellwether Freight", "Tamarack Foods"], banks: ["Prairie Savings"] }, until: "03-07" },
   { name: "Hashemi", members: "Dara Hashemi", preparer: "nina", last: { employers: ["Corvid Software"], brokers: ["Meridian Invest"], gaveToCharity: true }, until: "03-08" },
-  { name: "Ingram", members: "Louise Ingram", preparer: "dan", last: { freelanceClients: ["Tallgrass Events"], partnerships: ["Cedar Row Partners"] }, extension: true, until: "03-01" },
+  { name: "Ingram", members: "Louise Ingram", preparer: "dan", last: { freelanceClients: ["Tallgrass Events"], partnerships: ["Cedar Row Partners"] }, until: "03-01", extension: { tax: 11_800, paid: 9_600, askedOn: "02-18", agreedOn: "02-19", filedOn: "02-22" } },
 
   // One thing is open
   { name: "Whitaker", members: "Dean Whitaker", preparer: "dan", last: { employers: ["Corvid Software"], lenders: ["Stillwater Mortgage"], banks: ["Cobalt Bank"] }, until: "03-05" },
@@ -69,7 +72,7 @@ export const entries: Entry[] = [
   { name: "Kessler", members: "Amy and Rob Kessler", preparer: "dan", last: { employers: ["Merrow Insurance", "Juniper Labs"], lenders: ["Hearthline Loans"], childrenInCare: 2, dependents: 2 }, missing: ["Hearthline Loans"], until: "03-03", reminded: "02-26" },
   { name: "Lombardi", members: "Enzo Lombardi", preparer: "june", last: { freelanceClients: ["Osprey Studio"], banks: ["Lantern Credit Union"], marketplaceHealth: true }, missing: ["1095-A"], until: "03-02", reminded: "03-04" },
   { name: "Moreau", members: "Celine Moreau", preparer: "nina", last: { employers: ["Elmgate Hospital"], banks: ["Prairie Savings"], gaveToCharity: true }, missing: ["Charity receipts"], until: "02-26" },
-  { name: "Nyberg", members: "Karl and Siv Nyberg", preparer: "theo", last: { banks: ["Cobalt Bank"], brokers: ["Foxglove Funds"], partnerships: ["Ridge & Vale LP"] }, missing: ["K-1"], until: "02-24", reminded: "02-25" },
+  { name: "Nyberg", members: "Karl and Siv Nyberg", preparer: "theo", last: { banks: ["Cobalt Bank"], brokers: ["Foxglove Funds"], partnerships: ["Ridge & Vale LP"] }, missing: ["K-1"], until: "02-24", reminded: "02-25", lastPaperCame: "04-10" },
   { name: "Oyelaran", members: "Tola Oyelaran", preparer: "june", last: { employers: ["Northgate Schools", "Alder Health"], banks: ["Lantern Credit Union"] }, missing: ["Lantern Credit Union"], until: "03-06" },
   { name: "Pemberton", members: "Rose Pemberton", preparer: "dan", state: "IN", last: { employers: ["Tamarack Foods"], brokers: ["Meridian Invest"], lenders: ["Stillwater Mortgage"] }, missing: ["1099-DIV"], until: "02-27", reminded: "03-03" },
   { name: "Reinholt", members: "Max and Ida Reinholt", preparer: "nina", last: { employers: ["Bellwether Freight"], lenders: ["Hearthline Loans"], dependents: 1 }, missing: ["Property tax bill"], until: "03-01", reminded: "02-22" },
@@ -77,12 +80,12 @@ export const entries: Entry[] = [
 
   // Several things are open
   { name: "Harper", members: "Nora and Sam Harper", preparer: "dan", last: { employers: ["Alder Health", "Northgate Schools"], freelanceClients: ["Brightwater Media"], banks: ["Lantern Credit Union"], gaveToCharity: true, childrenInCare: 2, dependents: 2 }, missing: ["Lantern Credit Union", "Childcare costs"], question: STOCK, until: "03-06", reminded: "03-02" },
-  { name: "Lindgren", members: "Karin Lindgren", preparer: "june", last: { employers: ["Tamarack Foods"], banks: ["Prairie Savings"], lenders: ["Stillwater Mortgage"] }, missing: ["Tamarack Foods", "1098"], until: "02-25", reminded: "03-01" },
-  { name: "Castellano", members: "Rosa Castellano", preparer: "nina", last: { employers: ["Merrow Insurance"], banks: ["Cobalt Bank"], brokers: ["Foxglove Funds"] }, missing: ["1099-INT", "1099-DIV"], until: "02-23", reminded: "02-24" },
-  { name: "Boateng", members: "Kwame and Efua Boateng", preparer: "theo", last: { employers: ["Elmgate Hospital"], freelanceClients: ["Osprey Studio"], marketplaceHealth: true }, missing: ["1095-A", "Business expenses"], until: "03-03" },
+  { name: "Lindgren", members: "Karin Lindgren", preparer: "june", last: { employers: ["Tamarack Foods"], banks: ["Prairie Savings"], lenders: ["Stillwater Mortgage"] }, missing: ["Tamarack Foods", "1098"], until: "02-25", reminded: "03-01", lastPaperCame: "04-07", extension: { tax: 8_300, paid: 8_640, askedOn: "03-05", agreedOn: "03-08" } },
+  { name: "Castellano", members: "Rosa Castellano", preparer: "nina", last: { employers: ["Merrow Insurance"], banks: ["Cobalt Bank"], brokers: ["Foxglove Funds"] }, missing: ["1099-INT", "1099-DIV"], until: "02-23", reminded: "02-24", lastPaperCame: "04-08" },
+  { name: "Boateng", members: "Kwame and Efua Boateng", preparer: "theo", last: { employers: ["Elmgate Hospital"], freelanceClients: ["Osprey Studio"], marketplaceHealth: true }, missing: ["1095-A", "Business expenses"], until: "03-03", lastPaperCame: "04-09", extension: { tax: 9_200, paid: 7_850, askedOn: "03-08" } },
   { name: "Petrov", members: "Anton Petrov", preparer: "dan", last: { employers: ["Bellwether Freight"], brokers: ["Meridian Invest"], gaveToCharity: true }, missing: ["1099-DIV"], until: "02-20", reminded: "02-23" },
   { name: "Delacroix", members: "Simone and Yves Delacroix", preparer: "june", last: { employers: ["Juniper Labs", "Corvid Software"], lenders: ["Hearthline Loans"], childrenInCare: 1, dependents: 1 }, missing: ["Corvid Software"], until: "03-02" },
-  { name: "Yamada", members: "Hiro Yamada", preparer: "nina", last: { employers: ["Halvorsen Print"], banks: ["Lantern Credit Union"], brokers: ["Foxglove Funds"], partnerships: ["Cedar Row Partners"] }, missing: ["1099-INT", "1099-DIV", "K-1"], question: MOVED, until: "02-12", reminded: "02-22" },
-  { name: "Vandermeer", members: "Joost and Lies Vandermeer", preparer: "theo", last: { freelanceClients: ["Tallgrass Events"], partnerships: ["Ridge & Vale LP", "Cedar Row Partners"], lenders: ["Stillwater Mortgage"] }, missing: ["Ridge & Vale LP", "Cedar Row Partners", "1098"], extension: true, until: "03-01", reminded: "03-03" },
+  { name: "Yamada", members: "Hiro Yamada", preparer: "nina", last: { employers: ["Halvorsen Print"], banks: ["Lantern Credit Union"], brokers: ["Foxglove Funds"], partnerships: ["Cedar Row Partners"] }, missing: ["1099-INT", "1099-DIV", "K-1"], question: MOVED, until: "02-12", reminded: "02-22", lastPaperCame: "04-12" },
+  { name: "Vandermeer", members: "Joost and Lies Vandermeer", preparer: "theo", last: { freelanceClients: ["Tallgrass Events"], partnerships: ["Ridge & Vale LP", "Cedar Row Partners"], lenders: ["Stillwater Mortgage"] }, missing: ["Ridge & Vale LP", "Cedar Row Partners", "1098"], until: "03-01", reminded: "03-03", extension: { tax: 31_400, paid: 27_000, askedOn: "03-01", agreedOn: "03-02", filedOn: "03-04" }, lastPaperCame: "04-12" },
   { name: "Okafor", members: "Tobe Okafor", preparer: "dan", last: null, until: "03-08" },
 ];

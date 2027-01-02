@@ -12,6 +12,7 @@ import styles from "./shell.module.css";
 /** A few households at different points of the season, to look at the portal from each. */
 const EXAMPLES = [
   { id: "harper", label: "Harper, papers missing" },
+  { id: "boateng", label: "Boateng, needs more time" },
   { id: "okafor", label: "Okafor, new client" },
   { id: "aldridge", label: "Aldridge, everything in" },
   { id: "osborne", label: "Osborne, in preparation" },

@@ -19,6 +19,7 @@ The firm, the people and the papers are made up. In the demo "today" is always T
 | `/households/harper` | What is still missing here. The open folder with every paper asked for, one of them pulled out to read, and one next step. |
 | `/review` | Where an unclear paper belongs. Beside each word the AI read stands how it fits the checklist. Orange does not fit. |
 | `/filing` | What every finished return waits for. The return lies on the desk, and the first empty signature line is orange. |
+| `/extensions` | Who may miss April 15. Every missing paper stands on the day it came last year, against the last day we can use it. Form 4868 lies beside it, waits for the client's yes in the portal, and moves the return to October. |
 | `/invoices` | What clients have not paid yet, late first, with the chosen invoice on the desk. The price follows from the papers in the return. Partners only. |
 | `/season` | Whether the office is ahead of last year, for the firm or one preparer, and on request the papers that came week by week. Partners only. |
 | `/portal` | What a client still has to send, as one folder: the papers that are in, and the missing ones with the reason we ask. A file can be dropped anywhere on it. Made for a phone first. A new client answers one question at a time instead. |
@@ -86,7 +87,7 @@ Leave out `-- --example` for an empty office, and add a role after the name to c
 - `tests/company.test.ts` runs in memory with PGlite, and in GitHub Actions on a Postgres 17 server with an ordinary user.
 - No real company has worked on it yet.
 - The office and its clients both have accounts: `npm run account -- nora@home.example "Nora Harper" client Harper`. A client lands in the portal, and every route of the office refuses them.
-- Households come from a file: `npm run households -- clients.json` with a list of `{ name, members, state, preparer, extensionFiled, lastYear }`. There is no screen for it.
+- Households come from a file: `npm run households -- clients.json` with a list of `{ name, members, state, preparer, lastYear }`. There is no screen for it.
 - Set `FILE_LINK_SECRET` to the same long text when the app runs on several servers.
 - A household has one tax season. Nothing carries it over to the next year yet.
 
@@ -111,6 +112,8 @@ The public demo takes the sample papers only, so nobody can leave a real tax doc
   to a person. An amount without cents, a comma or a dollar sign, such as 950, is not recognized as money and stays in the text.
 - Reminders appear in the client's portal. No email or text message is sent.
 - "File with the IRS" only marks the return as sent. Nothing is filed, and somebody at the office enters the answer of the IRS by hand.
+- Form 4868 is marked as filed the same way. The state has its own rules for more time, and they are not here. Last year is the only
+  sign of a late paper, so a new client never shows up as late.
 - A typed name is not yet a legal signature: it needs an identity check first. The engagement letter is not signed here.
 - The prices of the office are constants in `src/lib/filing.ts`.
 - Invoices are marked as paid by hand. No payment is taken.

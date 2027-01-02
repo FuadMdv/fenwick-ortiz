@@ -19,7 +19,6 @@ const householdsSchema = z.array(z.strictObject({
   members: z.string().trim().regex(/\S \S/, "Write first and last names"),
   state: z.string().regex(/^[A-Z]{2}$/),
   preparer: z.string(),
-  extensionFiled: z.boolean().default(false),
   /** Null for a new client, who gets a few short questions instead of a checklist. */
   lastYear: lastYearSchema.nullable(),
 })).min(1);
@@ -31,7 +30,7 @@ export function newHouseholds(list: unknown): number {
     const person = data().staff.find((s) => s.name === preparer);
     if (!person) throw new Error(`${facts.name}: there is nobody named ${preparer} in the office.`);
     const id = randomUUID();
-    data().households.push({ ...facts, id, preparerId: person.id, pastSeason: null, startedOn: null, finishedOn: null, sentBack: null });
+    data().households.push({ ...facts, id, preparerId: person.id, pastSeason: null, extension: null, startedOn: null, finishedOn: null, sentBack: null });
     data().items[id] = buildChecklist(id, facts.lastYear, facts.state);
     if (!facts.lastYear) data().questions.push(...questionsForNewClient(id));
   }

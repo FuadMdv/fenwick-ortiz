@@ -16,10 +16,17 @@ export const companyTables: CompanyTables<Data> = {
     {
       name: "households", key: ["id"],
       rows: ({ households }) => households.map((h) => ({
-        id: uuidOf(h.id), name: h.name, members: h.members, state: h.state, preparer_id: uuidOf(h.preparerId), extension_filed: h.extensionFiled,
+        id: uuidOf(h.id), name: h.name, members: h.members, state: h.state, preparer_id: uuidOf(h.preparerId),
         last_year: h.lastYear, past_season: h.pastSeason, started_on: h.startedOn, finished_on: h.finishedOn,
         sent_back_note: h.sentBack && h.sentBack.note, sent_back_by: h.sentBack && uuidOf(h.sentBack.by), sent_back_on: h.sentBack && h.sentBack.on,
       })),
+    },
+    {
+      name: "extensions", key: ["household_id"],
+      rows: ({ households }) => households.flatMap(({ id, extension }) => extension ? [{
+        household_id: uuidOf(id), asked_by: uuidOf(extension.askedBy), asked_on: extension.askedOn, tax: extension.tax, paid: extension.paid,
+        agreed_on: extension.agreed && extension.agreed.on, pays: extension.agreed && extension.agreed.pays, filed_on: extension.filedOn,
+      }] : []),
     },
     {
       name: "checklist_items", key: ["id"],
@@ -69,11 +76,14 @@ export const companyTables: CompanyTables<Data> = {
     const itemsOf = Map.groupBy(rows.checklist_items, (row) => row.household_id);
     const signaturesOf = Map.groupBy(rows.signatures, (row) => row.household_id);
     const invoiceOf = new Map(rows.invoices.map((row) => [row.household_id, { number: String(row.number), lines: row.lines, sentOn: row.sent_on, paidOn: row.paid_on }]));
+    const extensionOf = new Map(rows.extensions.map((row) => [row.household_id, {
+      askedBy: row.asked_by, askedOn: row.asked_on, tax: row.tax, paid: row.paid, agreed: row.agreed_on ? { on: row.agreed_on, pays: row.pays } : null, filedOn: row.filed_on,
+    }]));
     const toItem = (row: Row) => ({ id: row.id, kind: row.kind, payer: row.payer, title: row.title, reason: row.reason, notThisYear: row.not_this_year }) as ChecklistItem;
     return {
       staff: rows.staff.map(({ id, name, role }) => ({ id, name, role })) as Staff[],
       households: rows.households.map((row) => ({
-        id: row.id, name: row.name, members: row.members, state: row.state, preparerId: row.preparer_id, extensionFiled: row.extension_filed, lastYear: row.last_year,
+        id: row.id, name: row.name, members: row.members, state: row.state, preparerId: row.preparer_id, extension: extensionOf.get(row.id) ?? null, lastYear: row.last_year,
         pastSeason: row.past_season, startedOn: row.started_on, finishedOn: row.finished_on,
         sentBack: row.sent_back_note ? { note: row.sent_back_note, by: row.sent_back_by, on: row.sent_back_on } : null,
       })) as Household[],

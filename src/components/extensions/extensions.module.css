@@ -1,0 +1,50 @@
+/* The list is wider than on the other desks: every row has its own track of days. */
+.work { grid-template-columns: 430px minmax(0, 1fr); }
+.chosen { composes: chosen from "../filing/filing.module.css"; }
+.actions { display: flex; gap: 8px; }
+
+.days { position: relative; display: flex; justify-content: space-between; height: 24px; margin-left: 51px; color: var(--ink-3); font-size: 14px; }
+.days span + span { position: absolute; color: var(--ink); font-weight: 550; white-space: nowrap; transform: translateX(-50%); }
+.track { position: relative; grid-column: 2 / -1; height: 44px; margin-top: 6px; }
+.track::before { content: ""; position: absolute; top: 8px; right: 0; left: 0; height: 4px; border-radius: 2px; background: var(--line); }
+.track s { position: absolute; top: 8px; left: 0; height: 4px; border-radius: 2px; background: var(--working); }
+.track s[data-limit] { top: 0; width: 2px; height: 20px; background: var(--ink); }
+.track em { position: absolute; top: 3px; width: 14px; height: 14px; margin-left: -7px; border: 3px solid var(--paper); border-radius: 50%; background: var(--working); box-sizing: content-box; transform: translateY(-3px); }
+.track small { position: absolute; right: 0; bottom: 0; }
+.track[data-late] s:first-child, .track[data-late] em { background: var(--orange); }
+.more { width: 100%; height: 44px; margin-top: 8px; border: 0; border-radius: 10px; background: var(--frame); color: var(--ink-2); }
+.more:hover { color: var(--ink); }
+
+.sheetPlace { padding: 20px 32px; }
+.form { gap: 20px; min-height: 520px; padding: 28px 40px; }
+.lines > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 50px; border-bottom: 1px solid var(--line); }
+.lines dt { display: flex; align-items: baseline; gap: 14px; }
+.lines dt small { display: inline; width: 12px; margin: 0; }
+.lines dd { font-size: 20px; font-weight: 550; }
+.amount { display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; }
+.amount:focus-within { border-color: var(--ink); }
+.amount input { width: 92px; border: 0; outline: 0; background: none; text-align: right; }
+
+.move { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 18px; color: var(--ink-3); }
+.move b { display: block; color: var(--ink); font-size: 30px; line-height: 1.2; font-weight: 550; letter-spacing: -0.04em; white-space: nowrap; }
+.move > [data-arrow] { position: relative; margin-bottom: 17px; border-top: 2px dashed var(--line-strong); }
+.move > [data-arrow]::after { content: ""; position: absolute; top: -6px; right: 0; width: 8px; height: 8px; border: solid var(--line-strong); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.move[data-done] > [data-arrow] { border-top: 2px solid var(--orange); }
+.move[data-done] > [data-arrow]::after { border-color: var(--orange); }
+
+/* In the portal. */
+.ask { display: grid; gap: 12px; margin-top: 22px; padding: 20px; border: 1px solid var(--line-strong); border-radius: 14px; }
+.ask h2 { font-size: 20px; letter-spacing: -0.03em; }
+.ask p { color: var(--ink-2); }
+.ask label { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ask .btn, .ask > button { justify-self: start; }
+
+@media (max-width: 1180px) { .work { grid-template-columns: 340px minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .actions > button { flex: 1; }
+  .sheetPlace { padding: 12px; }
+  .form { min-height: 0; padding: 22px 18px; }
+  .move { gap: 12px; }
+  .move b { font-size: 24px; }
+}

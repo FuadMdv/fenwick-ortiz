@@ -21,9 +21,9 @@ const thisYear = (day?: string) => (day ? `2027-${day}` : null);
 const arrivalDay = (completeOn: string, place: number, count: number) => addDays(completeOn, -2 * (count - 1 - place));
 
 /** Last season ran from February to April. The checklist is built from last year's return, so its lines are the papers of last year. */
-function pastSeason(index: number, items: ChecklistItem[]): PastSeason {
+function pastSeason(index: number, items: ChecklistItem[], lastPaperCame?: string): PastSeason {
   const place = ((index * 17) % entries.length) / entries.length;
-  const readyOn = addDays("2026-02-02", Math.round(4 + 60 * place ** 0.8));
+  const readyOn = lastPaperCame ? `2026-${lastPaperCame}` : addDays("2026-02-02", Math.round(4 + 60 * place ** 0.8));
   const papers = items.map((item, i) => ({ name: itemName(item), on: arrivalDay(readyOn, i, items.length) }));
   return { papers, startedOn: addDays(readyOn, 5), finishedOn: addDays(readyOn, 8) };
 }
@@ -81,8 +81,12 @@ export function buildSeed(): Data {
     const items = buildChecklist(id, lastYear, state).map((item) => ({ ...item, notThisYear: matches(item, entry.notThisYear) }));
     const household: Household = {
       id, name: entry.name, members: entry.members, state, preparerId: entry.preparer, lastYear,
-      extensionFiled: entry.extension ?? false,
-      pastSeason: lastYear && pastSeason(index, items),
+      extension: entry.extension ? {
+        askedBy: entry.preparer, askedOn: thisYear(entry.extension.askedOn)!, tax: entry.extension.tax, paid: entry.extension.paid,
+        agreed: entry.extension.agreedOn ? { on: thisYear(entry.extension.agreedOn)!, pays: Math.max(0, entry.extension.tax - entry.extension.paid) } : null,
+        filedOn: thisYear(entry.extension.filedOn),
+      } : null,
+      pastSeason: lastYear && pastSeason(index, items, entry.lastPaperCame),
       startedOn: thisYear(entry.started),
       finishedOn: thisYear(entry.finished),
       sentBack: null,

@@ -44,7 +44,7 @@ export function waitingFor({ missing, toCheck, answers, open, noChecklist }: Rea
   return `${open} things`;
 }
 
-export const deadlineOf = (household: Pick<Household, "extensionFiled">) => (household.extensionFiled ? extendedDeadline() : deadline());
+export const deadlineOf = (household: Pick<Household, "extension">) => (household.extension?.filedOn ? extendedDeadline() : deadline());
 
 /** The day the last paper arrived. */
 export const lastUpload = (documents: TaxDocument[]) => documents.map((d) => d.uploadedOn).sort().at(-1) ?? null;
