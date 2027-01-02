@@ -1,3 +1,4 @@
+import { RotateCw } from "lucide-react";
 import type { ReactNode } from "react";
 import styles from "./ui.module.css";
 
@@ -29,5 +30,12 @@ export function Empty({ title, children }: { title: string; children: ReactNode 
 
 /** Stands in while a screen loads, and says so when it cannot. */
 export function Loading({ error }: { error?: string }) {
-  return error ? <Empty title="This screen did not open">{error}</Empty> : <p className="empty" role="status">Loading</p>;
+  if (!error) return <p className="empty" role="status">Loading</p>;
+  return (
+    <div className="empty" role="alert">
+      <h1>This screen did not open</h1>
+      <p>{error}</p>
+      <button className="btn" onClick={() => window.location.reload()}><RotateCw /> Try again</button>
+    </div>
+  );
 }

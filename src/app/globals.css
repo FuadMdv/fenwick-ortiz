@@ -50,6 +50,8 @@ summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 4px; bor
 .problem { color: var(--bad); }
 .empty { padding: 56px 24px; text-align: center; color: var(--ink-3); }
 .empty b { display: block; margin-bottom: 4px; color: var(--ink); }
+.empty h1 { margin-bottom: 6px; font-size: 24px; color: var(--ink); }
+.empty .btn { margin-top: 18px; }
 
 /* The gray surface papers and folders lie on. */
 .desk { min-width: 0; padding: clamp(14px, 2.4vw, 32px); border-radius: 16px; background: var(--frame); }
